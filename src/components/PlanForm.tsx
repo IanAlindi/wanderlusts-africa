@@ -32,7 +32,7 @@ const tripRanges = [
 
 export default function PlanForm() {
   return (
-    <section id="plan" className="mx-auto max-w-[1440px] px-8 pt-24 pb-16">
+    <section id="plan" className="mx-auto max-w-[1440px] px-8 pt-28 pb-20">
       <SectionIntro
         eyebrow="Let's Plan Your Journey"
         heading="Tell Us Where"

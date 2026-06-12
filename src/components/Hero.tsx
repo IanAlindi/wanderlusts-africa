@@ -74,6 +74,23 @@ export default function Hero() {
           Let Us Plan Your Journey
         </motion.a>
       </motion.div>
+
+      {/* Scroll cue */}
+      <motion.div
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2, duration: 1.2 }}
+        className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-3"
+      >
+        <span className="text-[10px] uppercase tracking-[0.35em] text-white/70">
+          Scroll
+        </span>
+        <motion.span
+          animate={reduce ? undefined : { scaleY: [1, 0.4, 1] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+          className="block h-10 w-px origin-top bg-white/60"
+        />
+      </motion.div>
     </section>
   );
 }

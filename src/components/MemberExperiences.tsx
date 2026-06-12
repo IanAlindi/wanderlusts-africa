@@ -6,7 +6,7 @@ import ParallaxImage from "./motion/ParallaxImage";
 
 export default function MemberExperiences() {
   return (
-    <section className="mx-auto max-w-[1440px] px-8 py-24">
+    <section className="mx-auto max-w-[1440px] px-8 py-28">
       <SectionIntro
         eyebrow="Member-Only Experiences"
         heading="Quietly Curated."
@@ -19,7 +19,7 @@ export default function MemberExperiences() {
         {memberExperiences.map((e, i) => (
           <li key={e.title}>
             <Reveal delay={(i % 4) * 0.1} className="flex flex-col gap-6">
-            <div className="relative aspect-square w-full overflow-hidden rounded-2xl">
+            <div className="zoom-frame relative aspect-square w-full overflow-hidden rounded-2xl">
               <ParallaxImage
                 src={e.image}
                 alt={e.title}

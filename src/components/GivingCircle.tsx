@@ -15,7 +15,7 @@ export default function GivingCircle() {
   return (
     <section
       id="giving-circle"
-      className="mx-auto max-w-[1440px] px-8 py-24"
+      className="mx-auto max-w-[1440px] px-8 py-28"
     >
       <SectionIntro
         eyebrow="The Giving Circle"

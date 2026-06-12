@@ -24,7 +24,7 @@ export default function MembershipBenefits() {
   return (
     <section
       id="membership-access"
-      className="mx-auto max-w-[1440px] px-8 py-24"
+      className="mx-auto max-w-[1440px] px-8 py-28"
     >
       <SectionIntro
         eyebrow="Membership Access"
