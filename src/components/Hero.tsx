@@ -34,13 +34,19 @@ export default function Hero() {
   });
   const contentY = useTransform(scrollYProgress, [0, 1], [0, 140]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const videoScale = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
 
   return (
     <section
       ref={ref}
       className="relative h-[820px] w-full overflow-hidden text-white"
     >
-      <HeroVideo />
+      <motion.div
+        style={reduce ? undefined : { scale: videoScale }}
+        className="absolute inset-0 z-0"
+      >
+        <HeroVideo />
+      </motion.div>
       <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/40 via-black/15 to-black/45" />
 
       <motion.div

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Cardo, Antic_Didone } from "next/font/google";
+import Cursor from "@/components/Cursor";
+import ScrollProgress from "@/components/ScrollProgress";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
@@ -42,6 +44,8 @@ export default function RootLayout({
     >
       <body className="bg-[#faf8f4] text-[#1a1a1a]">
         <SmoothScroll />
+        <ScrollProgress />
+        <Cursor />
         {children}
       </body>
     </html>
