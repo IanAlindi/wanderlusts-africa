@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { products } from "@/data/content";
 import { ArrowUpRight } from "./Icons";
+import Reveal from "./motion/Reveal";
 
 const filters = ["All", "Jewellery", "Fashion", "Home Décor"] as const;
 type Filter = (typeof filters)[number];
@@ -40,8 +41,9 @@ export default function ShopGrid() {
 
       {/* Product grid */}
       <ul className="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((p) => (
-          <li key={p.slug} className="group flex flex-col gap-5">
+        {visible.map((p, i) => (
+          <li key={p.slug} className="group">
+            <Reveal delay={(i % 3) * 0.1} className="flex flex-col gap-5">
             {/* Image */}
             <a
               href={`/craft-house/${p.slug}`}
@@ -86,6 +88,7 @@ export default function ShopGrid() {
                 <ArrowUpRight className="size-3" />
               </a>
             </div>
+            </Reveal>
           </li>
         ))}
       </ul>

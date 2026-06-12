@@ -1,29 +1,79 @@
+"use client";
+
+import { useRef } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import HeroVideo from "./HeroVideo";
+import { EASE } from "./motion/Reveal";
+
+const container = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.18, delayChildren: 0.4 } },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 26 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 1.1, ease: EASE },
+  },
+};
 
 export default function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+
   return (
-    <section className="relative h-[820px] w-full overflow-hidden text-white">
+    <section
+      ref={ref}
+      className="relative h-[820px] w-full overflow-hidden text-white"
+    >
       <HeroVideo />
       <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/40 via-black/15 to-black/45" />
 
-      <div className="relative z-20 mx-auto flex h-full max-w-[1100px] flex-col items-center justify-center px-8 text-center">
-        <h1 className="font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+      <motion.div
+        style={reduce ? undefined : { y: contentY, opacity: contentOpacity }}
+        variants={reduce ? undefined : container}
+        initial={reduce ? false : "hidden"}
+        animate="visible"
+        className="relative z-20 mx-auto flex h-full max-w-[1100px] flex-col items-center justify-center px-8 text-center"
+      >
+        <motion.h1
+          variants={item}
+          className="font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
+        >
           Unforgettable Travel Moments by Africa Wanderlust
-        </h1>
+        </motion.h1>
 
-        <p className="mt-8 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg">
+        <motion.p
+          variants={item}
+          className="mt-8 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg"
+        >
           We take beyond the ordinary, to places where cultures come alive,
           landscapes leave you breathless, and every moment becomes a story to
           tell.
-        </p>
+        </motion.p>
 
-        <a
+        <motion.a
+          variants={item}
           href="#plan"
-          className="mt-10 inline-flex h-12 items-center justify-center rounded-full bg-white px-8 text-sm font-medium text-[#1a1a1a] shadow-lg shadow-black/10 transition-transform hover:scale-[1.02] sm:text-base"
+          className="mt-10 inline-flex h-12 items-center justify-center rounded-full bg-white px-8 text-sm font-medium text-[#1a1a1a] shadow-lg shadow-black/10 transition-transform duration-500 hover:scale-[1.03] sm:text-base"
         >
           Let Us Plan Your Journey
-        </a>
-      </div>
+        </motion.a>
+      </motion.div>
     </section>
   );
 }

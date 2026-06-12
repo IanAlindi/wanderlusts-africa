@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Reveal from "./motion/Reveal";
 
 export default function MembersHero() {
   return (
@@ -14,6 +15,7 @@ export default function MembersHero() {
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/25 to-black/55" />
 
       <div className="mx-auto flex h-full max-w-[1100px] flex-col items-center justify-center px-8 text-center">
+        <Reveal className="flex flex-col items-center">
         <p className="mb-6 text-xs uppercase tracking-[0.35em] text-white/85">
           Members
         </p>
@@ -34,6 +36,7 @@ export default function MembersHero() {
         >
           Explore Membership Access
         </a>
+        </Reveal>
       </div>
     </section>
   );

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import { ArrowUpRight } from "@/components/Icons";
+import Reveal from "@/components/motion/Reveal";
 import { products } from "@/data/content";
 import type { Metadata } from "next";
 
@@ -55,7 +56,7 @@ export default async function ProductPage({
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
 
           {/* Image */}
-          <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-[#f0ece4]">
+          <Reveal className="relative aspect-square w-full overflow-hidden rounded-3xl bg-[#f0ece4]">
             <Image
               src={product.image}
               alt={product.name}
@@ -64,10 +65,10 @@ export default async function ProductPage({
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover"
             />
-          </div>
+          </Reveal>
 
           {/* Info */}
-          <div className="flex flex-col justify-center gap-8 lg:py-8">
+          <Reveal delay={0.15} className="flex flex-col justify-center gap-8 lg:py-8">
             <div className="flex flex-col gap-4">
               <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#1a1a1a]/50">
                 {product.category}
@@ -127,7 +128,7 @@ export default async function ProductPage({
               Each piece is handmade and may vary slightly from the image shown.
               Enquiries are responded to within one business day.
             </p>
-          </div>
+          </Reveal>
         </div>
       </section>
 

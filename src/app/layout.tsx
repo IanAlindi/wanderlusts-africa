@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Cardo, Antic_Didone } from "next/font/google";
+import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -39,7 +40,10 @@ export default function RootLayout({
       lang="en"
       className={`${dmSans.variable} ${cardo.variable} ${anticDidone.variable} antialiased`}
     >
-      <body className="bg-[#faf8f4] text-[#1a1a1a]">{children}</body>
+      <body className="bg-[#faf8f4] text-[#1a1a1a]">
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }

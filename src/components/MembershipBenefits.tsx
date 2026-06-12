@@ -1,4 +1,5 @@
 import SectionIntro from "./SectionIntro";
+import Reveal from "./motion/Reveal";
 
 const benefits = [
   {
@@ -36,9 +37,10 @@ export default function MembershipBenefits() {
         {benefits.map((b, i) => {
           const featured = i === 1;
           return (
-            <li
-              key={b.title}
-              className={`flex flex-col gap-6 rounded-2xl border p-7 transition-colors ${
+            <li key={b.title}>
+            <Reveal
+              delay={i * 0.1}
+              className={`flex h-full flex-col gap-6 rounded-2xl border p-7 transition-colors ${
                 featured
                   ? "border-[#1a1a1a] bg-[#1a1a1a] text-[#faf8f4]"
                   : "border-[#1a1a1a]/15 bg-white/60 text-[#1a1a1a]"
@@ -61,6 +63,7 @@ export default function MembershipBenefits() {
               >
                 {b.body}
               </p>
+            </Reveal>
             </li>
           );
         })}

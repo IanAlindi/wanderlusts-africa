@@ -1,6 +1,7 @@
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import ShopGrid from "@/components/ShopGrid";
+import Reveal from "@/components/motion/Reveal";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function CraftHousePage() {
 
       {/* Page header */}
       <section className="mx-auto max-w-[1440px] px-8 pb-0 pt-20">
+        <Reveal>
         <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.3em] text-[#1a1a1a]/50">
           The Craft House
         </p>
@@ -30,6 +32,7 @@ export default function CraftHousePage() {
           </p>
         </div>
         <div className="mt-10 border-t border-[#1a1a1a]/10" />
+        </Reveal>
       </section>
 
       <ShopGrid />

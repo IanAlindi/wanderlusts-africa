@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import BookingForm from "@/components/BookingForm";
+import Reveal from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
   title: "Book a Private Journey — Wanderlust Africa",
@@ -47,6 +48,7 @@ export default function BookPage() {
       {/* Hero */}
       <section className="bg-[#111111] px-8 py-24 text-[#faf8f4]">
         <div className="mx-auto max-w-[1440px]">
+          <Reveal>
           <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.3em] text-[#faf8f4]/45">
             Private Journey Applications
           </p>
@@ -69,6 +71,7 @@ export default function BookPage() {
               </span>
             ))}
           </div>
+          </Reveal>
         </div>
       </section>
 
@@ -127,9 +130,9 @@ export default function BookPage() {
           </aside>
 
           {/* Right — form */}
-          <div>
+          <Reveal delay={0.15}>
             <BookingForm />
-          </div>
+          </Reveal>
         </div>
       </section>
 

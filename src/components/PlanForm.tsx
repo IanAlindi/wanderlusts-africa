@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import SectionIntro from "./SectionIntro";
+import Reveal from "./motion/Reveal";
 
 const inputClass =
   "h-[59px] rounded-[38px] border border-[#fafafa] bg-transparent px-6 text-lg text-white placeholder-[#dfdfdf] outline-none transition focus:border-white focus:ring-2 focus:ring-white/40";
@@ -39,7 +40,7 @@ export default function PlanForm() {
         body="Share a few details about your trip and our team will design a private itinerary around your dates, travel style and interests. We respond within one business day."
       />
 
-      <div className="relative isolate mt-14 overflow-hidden rounded-2xl">
+      <Reveal delay={0.1} className="relative isolate mt-14 overflow-hidden rounded-2xl">
         <Image
           src="/images/form-bg-camps-bay.jpg"
           alt="Panoramic view of Camps Bay, Cape Town, South Africa"
@@ -149,7 +150,7 @@ export default function PlanForm() {
             </button>
           </div>
         </form>
-      </div>
+      </Reveal>
     </section>
   );
 }

@@ -1,7 +1,8 @@
-import Image from "next/image";
 import { memberExperiences } from "@/data/content";
 import { ArrowUpRight } from "./Icons";
 import SectionIntro from "./SectionIntro";
+import Reveal from "./motion/Reveal";
+import ParallaxImage from "./motion/ParallaxImage";
 
 export default function MemberExperiences() {
   return (
@@ -15,15 +16,14 @@ export default function MemberExperiences() {
       />
 
       <ul className="mt-14 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
-        {memberExperiences.map((e) => (
-          <li key={e.title} className="flex flex-col gap-6">
+        {memberExperiences.map((e, i) => (
+          <li key={e.title}>
+            <Reveal delay={(i % 4) * 0.1} className="flex flex-col gap-6">
             <div className="relative aspect-square w-full overflow-hidden rounded-2xl">
-              <Image
+              <ParallaxImage
                 src={e.image}
                 alt={e.title}
-                fill
                 sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover"
               />
             </div>
 
@@ -47,6 +47,7 @@ export default function MemberExperiences() {
                 {e.description}
               </p>
             </div>
+            </Reveal>
           </li>
         ))}
       </ul>

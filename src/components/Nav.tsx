@@ -1,9 +1,38 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "motion/react";
 import { actionNavLinks, mainNavLinks } from "@/data/content";
+import { EASE } from "./motion/Reveal";
 
 export default function Nav() {
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const previous = scrollY.getPrevious() ?? 0;
+    setHidden(latest > previous && latest > 160);
+    setScrolled(latest > 24);
+  });
+
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-[#1a1a1a]/8 bg-[#faf8f4] shadow-sm">
+    <motion.header
+      animate={reduce ? undefined : { y: hidden ? "-100%" : "0%" }}
+      transition={{ duration: 0.6, ease: EASE }}
+      className={`sticky top-0 z-30 w-full border-b transition-colors duration-500 ${
+        scrolled
+          ? "border-[#1a1a1a]/8 bg-[#faf8f4]/85 shadow-sm backdrop-blur-md"
+          : "border-transparent bg-[#faf8f4]"
+      }`}
+    >
       <div className="mx-auto flex max-w-[1440px] items-center gap-8 px-8 py-2">
 
         {/* Logo — left */}
@@ -24,7 +53,7 @@ export default function Nav() {
               <li key={link.label}>
                 <a
                   href={link.href}
-                  className="opacity-75 transition-opacity hover:opacity-100"
+                  className="link-draw opacity-75 transition-opacity duration-500 hover:opacity-100"
                 >
                   {link.label}
                 </a>
@@ -40,7 +69,7 @@ export default function Nav() {
               <a
                 key={link.label}
                 href={link.href}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1a1a1a] px-5 py-2.5 font-medium text-[#faf8f4] transition-colors hover:bg-[#1a1a1a]/85"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1a1a1a] px-5 py-2.5 font-medium text-[#faf8f4] transition-colors duration-500 hover:bg-[#1a1a1a]/85"
               >
                 {link.label}
                 <span aria-hidden>→</span>
@@ -49,7 +78,7 @@ export default function Nav() {
               <a
                 key={link.label}
                 href={link.href}
-                className="hidden opacity-75 transition-opacity hover:opacity-100 sm:inline"
+                className="link-draw hidden opacity-75 transition-opacity duration-500 hover:opacity-100 sm:inline"
               >
                 {link.label}
               </a>
@@ -58,6 +87,6 @@ export default function Nav() {
         </div>
 
       </div>
-    </header>
+    </motion.header>
   );
 }

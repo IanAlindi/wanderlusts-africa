@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "./Icons";
+import Reveal from "./motion/Reveal";
 
 type SectionIntroProps = {
   eyebrow: string;
@@ -17,6 +18,7 @@ export default function SectionIntro({
 }: SectionIntroProps) {
   return (
     <header>
+      <Reveal>
       <div className="flex items-center gap-6">
         <span className="h-px flex-1 bg-[#1a1a1a]/20" />
         <span className="font-serif text-base italic tracking-wide text-[#1a1a1a]/80">
@@ -48,6 +50,7 @@ export default function SectionIntro({
           ) : null}
         </div>
       </div>
+      </Reveal>
     </header>
   );
 }

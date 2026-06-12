@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import SectionIntro from "./SectionIntro";
+import Reveal from "./motion/Reveal";
 
 const amounts = ["$100", "$250", "$500", "$1,000", "Other"];
 
@@ -23,7 +24,7 @@ export default function GivingCircle() {
         body="A quiet member initiative that supports African students through school fees, exam costs, books and university transition support. Every contribution is acknowledged and accounted for."
       />
 
-      <div className="mt-14 grid grid-cols-1 gap-12 rounded-2xl border border-black/10 bg-white/60 p-10 backdrop-blur-sm md:grid-cols-5">
+      <Reveal delay={0.1} className="mt-14 grid grid-cols-1 gap-12 rounded-2xl border border-black/10 bg-white/60 p-10 backdrop-blur-sm md:grid-cols-5">
         <div className="md:col-span-2 flex flex-col gap-4">
           <h3 className="font-serif text-3xl text-black">
             Support a Student
@@ -100,7 +101,7 @@ export default function GivingCircle() {
             </button>
           </div>
         </form>
-      </div>
+      </Reveal>
     </section>
   );
 }

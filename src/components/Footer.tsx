@@ -19,6 +19,7 @@ const socials = [
 ];
 
 import Image from "next/image";
+import FooterWordmark from "./FooterWordmark";
 
 export default function Footer() {
   return (
@@ -104,14 +105,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div aria-hidden className="relative overflow-hidden">
-        <p
-          className="select-none whitespace-nowrap text-center font-display leading-[0.9] tracking-tight text-[#faf8f4]"
-          style={{ fontSize: "clamp(80px, 16vw, 260px)", marginBottom: "-3vw" }}
-        >
-          Wanderlust Africa
-        </p>
-      </div>
+      <FooterWordmark />
     </footer>
   );
 }
