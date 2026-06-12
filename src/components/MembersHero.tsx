@@ -16,10 +16,10 @@ export default function MembersHero() {
 
       <div className="mx-auto flex h-full max-w-[1100px] flex-col items-center justify-center px-8 text-center">
         <Reveal className="flex flex-col items-center">
-        <p className="mb-6 text-xs uppercase tracking-[0.35em] text-white/85">
-          Members
+        <p className="mb-5 font-script text-3xl lowercase text-white/90 sm:text-4xl">
+          members
         </p>
-        <h1 className="font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+        <h1 className="text-5xl font-semibold lowercase leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl">
           Private Access to Journeys Few People Can Book
         </h1>
 
@@ -32,7 +32,7 @@ export default function MembersHero() {
 
         <a
           href="#membership-access"
-          className="mt-10 inline-flex h-12 items-center justify-center rounded-full bg-white px-8 text-sm font-medium text-[#1a1a1a] shadow-lg shadow-black/10 transition-transform hover:scale-[1.02] sm:text-base"
+          className="mt-10 inline-flex h-12 items-center justify-center rounded-full bg-[#a4633a] px-8 text-sm font-medium text-white shadow-lg shadow-black/10 transition-all duration-500 hover:scale-[1.02] hover:bg-[#8f5430] sm:text-base"
         >
           Explore Membership Access
         </a>

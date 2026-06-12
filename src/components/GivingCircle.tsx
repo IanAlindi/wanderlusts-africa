@@ -18,7 +18,7 @@ export default function GivingCircle() {
       className="mx-auto max-w-[1440px] px-8 py-28"
     >
       <SectionIntro
-        eyebrow="The Giving Circle"
+        eyebrow="the giving circle"
         heading="Travel With"
         headingAccent="Purpose"
         body="A quiet member initiative that supports African students through school fees, exam costs, books and university transition support. Every contribution is acknowledged and accounted for."

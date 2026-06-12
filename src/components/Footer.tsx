@@ -23,7 +23,7 @@ import FooterWordmark from "./FooterWordmark";
 
 export default function Footer() {
   return (
-    <footer className="mt-12 bg-[#111111] text-[#faf8f4]">
+    <footer className="mt-12 border-t border-[#1a1a1a]/8 bg-[#f2ece1] text-[#1a1a1a]">
       <div className="mx-auto max-w-[1440px] px-8 pt-20 pb-12">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-6">
@@ -36,21 +36,21 @@ export default function Footer() {
                 className="h-28 w-28 object-contain"
               />
             </a>
-            <p className="max-w-[420px] text-sm leading-relaxed text-[#faf8f4]/70">
+            <p className="max-w-[420px] text-sm leading-relaxed text-[#1a1a1a]/65">
               Private African journeys, thoughtfully designed for travellers
               who want depth, beauty and meaning.
             </p>
           </div>
 
           <div className="flex flex-col gap-3">
-            <h3 className="mb-1 font-serif text-sm italic text-[#faf8f4]/55">
-              Explore
+            <h3 className="mb-1 font-script text-2xl lowercase text-[#a4633a]">
+              explore
             </h3>
             {sitemap.map((l) => (
               <a
                 key={l.label}
                 href={l.href}
-                className="text-sm text-[#faf8f4]/85 transition-colors hover:text-[#faf8f4]"
+                className="text-sm text-[#1a1a1a]/75 transition-colors duration-500 hover:text-[#a4633a]"
               >
                 {l.label}
               </a>
@@ -58,25 +58,25 @@ export default function Footer() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <h3 className="mb-1 font-serif text-sm italic text-[#faf8f4]/55">
-              Contact
+            <h3 className="mb-1 font-script text-2xl lowercase text-[#a4633a]">
+              contact
             </h3>
             <a
               href="mailto:hello@wanderlustafrica.com"
-              className="text-sm text-[#faf8f4]/85 transition-colors hover:text-[#faf8f4]"
+              className="text-sm text-[#1a1a1a]/75 transition-colors duration-500 hover:text-[#a4633a]"
             >
               hello@wanderlustafrica.com
             </a>
-            <p className="text-sm text-[#faf8f4]/85">+ 123 456 789 000</p>
+            <p className="text-sm text-[#1a1a1a]/75">+ 123 456 789 000</p>
 
-            <h3 className="mt-5 mb-1 font-serif text-sm italic text-[#faf8f4]/55">
-              Socials
+            <h3 className="mt-5 mb-1 font-script text-2xl lowercase text-[#a4633a]">
+              socials
             </h3>
             {socials.map((s) => (
               <a
                 key={s.label}
                 href={s.href}
-                className="text-sm text-[#faf8f4]/85 transition-colors hover:text-[#faf8f4]"
+                className="text-sm text-[#1a1a1a]/75 transition-colors duration-500 hover:text-[#a4633a]"
               >
                 {s.label}
               </a>
@@ -84,14 +84,14 @@ export default function Footer() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <h3 className="mb-1 font-serif text-sm italic text-[#faf8f4]/55">
-              Policies
+            <h3 className="mb-1 font-script text-2xl lowercase text-[#a4633a]">
+              policies
             </h3>
             {policies.map((p) => (
               <a
                 key={p.label}
                 href={p.href}
-                className="text-sm text-[#faf8f4]/85 transition-colors hover:text-[#faf8f4]"
+                className="text-sm text-[#1a1a1a]/75 transition-colors duration-500 hover:text-[#a4633a]"
               >
                 {p.label}
               </a>
@@ -99,7 +99,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-[#faf8f4]/15 pt-6 text-xs text-[#faf8f4]/55 md:flex-row md:items-center">
+        <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-[#1a1a1a]/12 pt-6 text-xs text-[#1a1a1a]/50 md:flex-row md:items-center">
           <p>© {new Date().getFullYear()} Wanderlust Africa. All rights reserved.</p>
           <p>Private journeys across Africa and beyond.</p>
         </div>

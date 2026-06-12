@@ -7,7 +7,7 @@ export default function CraftHouse() {
   return (
     <section id="shop" className="mx-auto max-w-[1440px] px-8 py-28">
       <SectionIntro
-        eyebrow="The Craft House"
+        eyebrow="the craft house"
         heading="Take Home More"
         headingAccent="Than a Souvenir"
         body="Every piece is made by African artisans and carries the story of its maker, place, and tradition. Real craft. Real heritage. Made to be carried home."

@@ -49,13 +49,13 @@ export default function BookPage() {
       <section className="bg-[#111111] px-8 py-24 text-[#faf8f4]">
         <div className="mx-auto max-w-[1440px]">
           <Reveal>
-          <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.3em] text-[#faf8f4]/45">
-            Private Journey Applications
+          <p className="mb-5 font-script text-3xl lowercase text-[#d99a6c]">
+            private journey applications
           </p>
-          <h1 className="max-w-2xl font-serif text-5xl leading-tight tracking-tight lg:text-6xl xl:text-[70px]">
+          <h1 className="max-w-2xl text-5xl font-semibold lowercase leading-tight tracking-tight lg:text-6xl xl:text-[70px]">
             Tell Us What You&apos;re
             <br />
-            <span className="text-[#faf8f4]/30">Looking For</span>
+            <span className="text-[#d99a6c]">Looking For</span>
           </h1>
           <p className="mt-6 max-w-md text-base leading-relaxed text-[#faf8f4]/55">
             Share your travel wishlist. Our team will design a private itinerary

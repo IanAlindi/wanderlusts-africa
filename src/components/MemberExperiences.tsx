@@ -8,7 +8,7 @@ export default function MemberExperiences() {
   return (
     <section className="mx-auto max-w-[1440px] px-8 py-28">
       <SectionIntro
-        eyebrow="Member-Only Experiences"
+        eyebrow="member-only experiences"
         heading="Quietly Curated."
         headingAccent="Held for Members."
         body="A small collection of experiences held off the public site and offered through membership only. Limited capacity. Personally arranged."

@@ -8,7 +8,7 @@ export default function Experiences() {
   return (
     <section id="experiences" className="mx-auto max-w-[1440px] px-8 py-28">
       <SectionIntro
-        eyebrow="Experiences"
+        eyebrow="experiences"
         heading="Travel That Asks"
         headingAccent="Something of You"
         body="Six ways to move through the world with us. Each one is private by default, designed end-to-end, and led by people who live what they show you."
@@ -29,7 +29,7 @@ export default function Experiences() {
 
               <div className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-4">
-                  <h3 className="text-xl font-semibold tracking-tight text-[#1a1a1a]">
+                  <h3 className="text-2xl font-semibold lowercase tracking-tight text-[#1a1a1a]">
                     {e.title}
                   </h3>
                   <a

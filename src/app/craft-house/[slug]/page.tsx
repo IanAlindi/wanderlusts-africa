@@ -111,7 +111,7 @@ export default async function ProductPage({
             <div className="flex flex-col gap-4 sm:flex-row">
               <a
                 href="/book"
-                className="inline-flex h-13 flex-1 items-center justify-center gap-2 rounded-full bg-[#1a1a1a] px-8 py-3 text-sm font-semibold text-[#faf8f4] transition-colors hover:bg-[#1a1a1a]/85"
+                className="inline-flex h-13 flex-1 items-center justify-center gap-2 rounded-full bg-[#a4633a] px-8 py-3 text-sm font-semibold text-white transition-colors duration-500 hover:bg-[#8f5430]"
               >
                 Enquire About This Piece
                 <ArrowUpRight className="size-4" />

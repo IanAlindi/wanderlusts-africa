@@ -27,7 +27,7 @@ export default function MembershipBenefits() {
       className="mx-auto max-w-[1440px] px-8 py-28"
     >
       <SectionIntro
-        eyebrow="Membership Access"
+        eyebrow="membership access"
         heading="What Membership"
         headingAccent="Gives You"
         body="Wanderlust membership is a quiet relationship — built around access, response time and the kind of planning that does not appear on a public site."

@@ -19,37 +19,38 @@ export default function SectionIntro({
   return (
     <header>
       <Reveal>
-      <div className="flex items-center gap-6">
-        <span className="h-px flex-1 bg-[#1a1a1a]/20" />
-        <span className="font-serif text-base italic tracking-wide text-[#1a1a1a]/80">
+        <p className="font-script text-3xl lowercase text-[#a4633a] sm:text-4xl">
           {eyebrow}
-        </span>
-        <span className="h-px flex-1 bg-[#1a1a1a]/20" />
-      </div>
+        </p>
 
-      <div className="mt-14 flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
-        <h2 className="max-w-3xl font-serif text-[44px] leading-[1.05] tracking-tight sm:text-5xl lg:text-[64px]">
-          <span className="block text-[#1a1a1a]">{heading}</span>
-          {headingAccent ? (
-            <span className="block text-[#1a1a1a]/30">{headingAccent}</span>
-          ) : null}
-        </h2>
+        <div className="mt-6 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="max-w-3xl text-[40px] font-semibold lowercase leading-[1.04] tracking-tight text-[#1a1a1a] sm:text-5xl lg:text-[60px]">
+            {heading}
+            {headingAccent ? (
+              <>
+                {" "}
+                <span className="text-[#a4633a]">{headingAccent}</span>
+              </>
+            ) : null}
+          </h2>
 
-        <div className="flex max-w-md flex-col items-start gap-6 lg:items-end lg:text-right">
-          <p className="text-[15px] leading-relaxed text-[#1a1a1a]/75">
-            {body}
-          </p>
-          {action ? (
-            <a
-              href={action.href}
-              className="inline-flex items-center gap-2 rounded-full border border-[#1a1a1a]/80 px-6 py-2.5 text-sm font-medium text-[#1a1a1a] transition-colors hover:bg-[#1a1a1a] hover:text-[#faf8f4]"
-            >
-              {action.label}
-              <ArrowUpRight className="size-4" />
-            </a>
-          ) : null}
+          <div className="flex max-w-md flex-col items-start gap-6">
+            <p className="text-[15px] leading-relaxed text-[#1a1a1a]/70">
+              {body}
+            </p>
+            {action ? (
+              <a
+                href={action.href}
+                className="group inline-flex items-center gap-2 text-sm font-semibold text-[#1a1a1a]"
+              >
+                <span className="border-b border-[#1a1a1a]/30 pb-0.5 transition-colors duration-500 group-hover:border-[#a4633a] group-hover:text-[#a4633a]">
+                  {action.label}
+                </span>
+                <ArrowUpRight className="size-4 transition-all duration-500 group-hover:translate-x-0.5 group-hover:text-[#a4633a]" />
+              </a>
+            ) : null}
+          </div>
         </div>
-      </div>
       </Reveal>
     </header>
   );

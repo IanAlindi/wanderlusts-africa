@@ -18,13 +18,13 @@ export default function CraftHousePage() {
       {/* Page header */}
       <section className="mx-auto max-w-[1440px] px-8 pb-0 pt-20">
         <Reveal>
-        <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.3em] text-[#1a1a1a]/50">
-          The Craft House
+        <p className="mb-4 font-script text-3xl lowercase text-[#a4633a]">
+          the craft house
         </p>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <h1 className="font-serif text-5xl leading-tight tracking-tight text-[#1a1a1a] lg:text-6xl">
+          <h1 className="text-5xl font-semibold lowercase leading-tight tracking-tight text-[#1a1a1a] lg:text-6xl">
             Made to Be<br />
-            <span className="text-[#1a1a1a]/30">Carried Home</span>
+            <span className="text-[#a4633a]">Carried Home</span>
           </h1>
           <p className="max-w-md text-base leading-relaxed text-[#1a1a1a]/65 md:text-right">
             Every piece is made by African artisans and carries the story of its

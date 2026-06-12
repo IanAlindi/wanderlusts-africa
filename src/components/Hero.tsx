@@ -56,9 +56,16 @@ export default function Hero() {
         animate="visible"
         className="relative z-20 mx-auto flex h-full max-w-[1100px] flex-col items-center justify-center px-8 text-center"
       >
+        <motion.p
+          variants={item}
+          className="mb-5 font-script text-3xl lowercase text-white/90 sm:text-4xl"
+        >
+          your journey, your story
+        </motion.p>
+
         <motion.h1
           variants={item}
-          className="font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
+          className="text-5xl font-semibold lowercase leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl"
         >
           Unforgettable Travel Moments by Africa Wanderlust
         </motion.h1>
@@ -75,7 +82,7 @@ export default function Hero() {
         <motion.a
           variants={item}
           href="#plan"
-          className="mt-10 inline-flex h-12 items-center justify-center rounded-full bg-white px-8 text-sm font-medium text-[#1a1a1a] shadow-lg shadow-black/10 transition-transform duration-500 hover:scale-[1.03] sm:text-base"
+          className="mt-10 inline-flex h-12 items-center justify-center rounded-full bg-[#a4633a] px-8 text-sm font-medium text-white shadow-lg shadow-black/10 transition-all duration-500 hover:scale-[1.03] hover:bg-[#8f5430] sm:text-base"
         >
           Let Us Plan Your Journey
         </motion.a>

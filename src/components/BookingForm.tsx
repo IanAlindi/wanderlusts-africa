@@ -433,7 +433,7 @@ export default function BookingForm() {
       <div className="flex flex-col gap-4 pt-2">
         <button
           type="submit"
-          className="inline-flex h-15 w-full items-center justify-center rounded-full bg-[#1a1a1a] text-base font-semibold text-[#faf8f4] transition-colors hover:bg-[#1a1a1a]/85"
+          className="inline-flex h-15 w-full items-center justify-center rounded-full bg-[#a4633a] text-base font-semibold text-white transition-colors duration-500 hover:bg-[#8f5430]"
         >
           Submit Your Application →
         </button>

@@ -69,7 +69,7 @@ export default function Nav() {
               <a
                 key={link.label}
                 href={link.href}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1a1a1a] px-5 py-2.5 font-medium text-[#faf8f4] transition-colors duration-500 hover:bg-[#1a1a1a]/85"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#a4633a] px-5 py-2.5 font-medium text-white transition-colors duration-500 hover:bg-[#8f5430]"
               >
                 {link.label}
                 <span aria-hidden>→</span>

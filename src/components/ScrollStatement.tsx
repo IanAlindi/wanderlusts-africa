@@ -43,10 +43,10 @@ export default function ScrollStatement() {
   if (reduce) {
     return (
       <section id="about" className="mx-auto max-w-[1100px] px-8 py-32 text-center">
-        <p className="mb-10 font-serif text-base italic tracking-wide text-[#1a1a1a]/60">
-          Wanderlust Africa
+        <p className="mb-8 font-script text-3xl lowercase text-[#a4633a]">
+          wanderlust africa
         </p>
-        <p className="font-serif text-3xl leading-snug tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-[44px]">
+        <p className="text-3xl font-semibold lowercase leading-snug tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-[44px]">
           {STATEMENT}
         </p>
       </section>
@@ -57,10 +57,10 @@ export default function ScrollStatement() {
     <section id="about" ref={ref} className="relative h-[260vh]">
       <div className="sticky top-0 flex h-screen items-center justify-center">
         <div className="mx-auto max-w-[1000px] px-8 text-center">
-          <p className="mb-10 font-serif text-base italic tracking-wide text-[#1a1a1a]/60">
-            Wanderlust Africa
+          <p className="mb-8 font-script text-3xl lowercase text-[#a4633a]">
+            wanderlust africa
           </p>
-          <p className="font-serif text-3xl leading-snug tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-5xl">
+          <p className="text-3xl font-semibold lowercase leading-snug tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-5xl">
             {words.map((word, i) => {
               const start = (i / words.length) * 0.75;
               return (

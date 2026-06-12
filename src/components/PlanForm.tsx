@@ -34,7 +34,7 @@ export default function PlanForm() {
   return (
     <section id="plan" className="mx-auto max-w-[1440px] px-8 pt-28 pb-20">
       <SectionIntro
-        eyebrow="Let's Plan Your Journey"
+        eyebrow="let's plan your journey"
         heading="Tell Us Where"
         headingAccent="Africa Should Take You"
         body="Share a few details about your trip and our team will design a private itinerary around your dates, travel style and interests. We respond within one business day."
