@@ -22,6 +22,17 @@ body {
   color: #faf8f4;
 }
 
+/* Ambient sound equaliser bars */
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-bar {
+  animation: eq 1.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
 /* Slow underline draw for nav links */
 .link-draw {
   position: relative;

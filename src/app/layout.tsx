@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Cardo, Antic_Didone } from "next/font/google";
+import AmbientLayer from "@/components/AmbientLayer";
+import AmbientSound from "@/components/AmbientSound";
 import Cursor from "@/components/Cursor";
 import ScrollProgress from "@/components/ScrollProgress";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -45,6 +47,8 @@ export default function RootLayout({
       <body className="bg-[#faf8f4] text-[#1a1a1a]">
         <SmoothScroll />
         <ScrollProgress />
+        <AmbientLayer />
+        <AmbientSound />
         <Cursor />
         {children}
       </body>
