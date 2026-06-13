@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Cardo, Antic_Didone, Caveat } from "next/font/google";
+import { DM_Sans, Cardo, Antic_Didone } from "next/font/google";
 import AmbientLayer from "@/components/AmbientLayer";
 import AmbientSound from "@/components/AmbientSound";
 import Cursor from "@/components/Cursor";
@@ -28,13 +28,6 @@ const anticDidone = Antic_Didone({
   display: "swap",
 });
 
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: "Wanderlusts Africa — Unforgettable Travel Moments",
   description:
@@ -49,7 +42,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${cardo.variable} ${anticDidone.variable} ${caveat.variable} antialiased`}
+      className={`${dmSans.variable} ${cardo.variable} ${anticDidone.variable} antialiased`}
     >
       <body className="bg-[#faf8f4] text-[#1a1a1a]">
         <SmoothScroll />

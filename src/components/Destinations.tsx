@@ -39,10 +39,10 @@ export default function Destinations() {
                       flipped ? "md:order-1 md:pr-8" : "md:pl-8"
                     }`}
                   >
-                    <p className="font-script text-2xl lowercase text-[#a4633a]">
-                      n° {String(i + 1).padStart(2, "0")}
+                    <p className="text-[11px] font-medium uppercase tracking-[0.4em] text-[#8c734b]">
+                      N° {String(i + 1).padStart(2, "0")}
                     </p>
-                    <h3 className="text-3xl font-semibold lowercase leading-tight tracking-tight text-[#1a1a1a] lg:text-4xl">
+                    <h3 className="font-serif text-3xl leading-tight tracking-tight text-[#1a1a1a] lg:text-4xl">
                       {d.title}
                     </h3>
                     <p className="max-w-md text-[15px] leading-relaxed text-[#1a1a1a]/70">
@@ -51,12 +51,12 @@ export default function Destinations() {
                     <a
                       href="#plan"
                       aria-label={`Plan a journey to ${d.title}`}
-                      className="group mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[#1a1a1a]"
+                      className="group mt-2 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#1a1a1a]"
                     >
-                      <span className="border-b border-[#1a1a1a]/30 pb-0.5 transition-colors duration-500 group-hover:border-[#a4633a] group-hover:text-[#a4633a]">
+                      <span className="border-b border-[#1a1a1a]/25 pb-1 transition-colors duration-700 group-hover:border-[#8c734b] group-hover:text-[#8c734b]">
                         Plan this journey
                       </span>
-                      <ArrowUpRight className="size-4 transition-all duration-500 group-hover:translate-x-0.5 group-hover:text-[#a4633a]" />
+                      <ArrowUpRight className="size-3.5 transition-all duration-700 group-hover:translate-x-0.5 group-hover:text-[#8c734b]" />
                     </a>
                   </div>
                 </div>

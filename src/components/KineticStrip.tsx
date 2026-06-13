@@ -29,13 +29,13 @@ export default function KineticStrip() {
     >
       <motion.p
         style={reduce ? undefined : { x }}
-        className="select-none whitespace-nowrap text-[7vw] font-semibold lowercase leading-none tracking-tight text-[#1a1a1a]/10"
+        className="select-none whitespace-nowrap font-display text-[7vw] leading-none tracking-tight text-[#1a1a1a]/10"
       >
         {[...names, ...names].map((n, i) => (
           <span key={i}>
             {n}
-            <span className="mx-6 align-middle font-script text-[3.4vw] text-[#a4633a]/50">
-              ✳
+            <span className="mx-8 align-middle font-serif text-[2.6vw] italic text-[#8c734b]/45">
+              ·
             </span>
           </span>
         ))}

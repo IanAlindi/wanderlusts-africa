@@ -43,14 +43,14 @@ export default function Footer() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <h3 className="mb-1 font-script text-2xl lowercase text-[#a4633a]">
+            <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.35em] text-[#8c734b]">
               explore
             </h3>
             {sitemap.map((l) => (
               <a
                 key={l.label}
                 href={l.href}
-                className="text-sm text-[#1a1a1a]/75 transition-colors duration-500 hover:text-[#a4633a]"
+                className="text-sm text-[#1a1a1a]/75 transition-colors duration-700 hover:text-[#8c734b]"
               >
                 {l.label}
               </a>
@@ -58,25 +58,25 @@ export default function Footer() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <h3 className="mb-1 font-script text-2xl lowercase text-[#a4633a]">
+            <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.35em] text-[#8c734b]">
               contact
             </h3>
             <a
               href="mailto:hello@wanderlustafrica.com"
-              className="text-sm text-[#1a1a1a]/75 transition-colors duration-500 hover:text-[#a4633a]"
+              className="text-sm text-[#1a1a1a]/75 transition-colors duration-700 hover:text-[#8c734b]"
             >
               hello@wanderlustafrica.com
             </a>
             <p className="text-sm text-[#1a1a1a]/75">+ 123 456 789 000</p>
 
-            <h3 className="mt-5 mb-1 font-script text-2xl lowercase text-[#a4633a]">
-              socials
+            <h3 className="mt-6 mb-2 text-[11px] font-medium uppercase tracking-[0.35em] text-[#8c734b]">
+              Socials
             </h3>
             {socials.map((s) => (
               <a
                 key={s.label}
                 href={s.href}
-                className="text-sm text-[#1a1a1a]/75 transition-colors duration-500 hover:text-[#a4633a]"
+                className="text-sm text-[#1a1a1a]/75 transition-colors duration-700 hover:text-[#8c734b]"
               >
                 {s.label}
               </a>
@@ -84,14 +84,14 @@ export default function Footer() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <h3 className="mb-1 font-script text-2xl lowercase text-[#a4633a]">
+            <h3 className="mb-2 text-[11px] font-medium uppercase tracking-[0.35em] text-[#8c734b]">
               policies
             </h3>
             {policies.map((p) => (
               <a
                 key={p.label}
                 href={p.href}
-                className="text-sm text-[#1a1a1a]/75 transition-colors duration-500 hover:text-[#a4633a]"
+                className="text-sm text-[#1a1a1a]/75 transition-colors duration-700 hover:text-[#8c734b]"
               >
                 {p.label}
               </a>

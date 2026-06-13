@@ -5,11 +5,10 @@
   --font-sans: var(--font-dm-sans);
   --font-serif: var(--font-cardo);
   --font-display: var(--font-antic-didone);
-  --font-script: var(--font-caveat);
   --color-ink: #1a1a1a;
   --color-muted: #6c6c6c;
   --color-paper: #faf8f4;
-  --color-clay: #a4633a;
+  --color-bronze: #8c734b;
   --color-sand: #f2ece1;
 }
 

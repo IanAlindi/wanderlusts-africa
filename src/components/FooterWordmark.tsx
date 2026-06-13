@@ -22,7 +22,7 @@ export default function FooterWordmark() {
     <div ref={ref} aria-hidden className="relative overflow-hidden">
       <motion.p
         style={reduce ? undefined : { y }}
-        className="select-none whitespace-nowrap text-center font-display lowercase leading-[0.9] tracking-tight text-[#1a1a1a]/8"
+        className="select-none whitespace-nowrap text-center font-display leading-[0.9] tracking-tight text-[#1a1a1a]/8"
       >
         <span
           className="block"
