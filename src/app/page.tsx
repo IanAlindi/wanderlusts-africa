@@ -1,3 +1,4 @@
+import Approach from "@/components/Approach";
 import CinematicBand from "@/components/CinematicBand";
 import ClosingCTA from "@/components/ClosingCTA";
 import CraftHouse from "@/components/CraftHouse";
@@ -9,6 +10,7 @@ import Hero from "@/components/Hero";
 import KineticStrip from "@/components/KineticStrip";
 import Nav from "@/components/Nav";
 import ScrollStatement from "@/components/ScrollStatement";
+import StatsBand from "@/components/StatsBand";
 
 export default function Home() {
   return (
@@ -19,7 +21,9 @@ export default function Home() {
       <ScrollStatement />
       <KineticStrip />
       <Destinations />
+      <Approach />
       <Experiences />
+      <StatsBand />
       <CinematicBand />
       <CraftHouse />
       <ClosingCTA />
