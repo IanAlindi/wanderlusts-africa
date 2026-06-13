@@ -15,38 +15,45 @@ export default function MemberExperiences() {
         action={{ label: "Enquire", href: "#giving-circle" }}
       />
 
-      <ul className="mt-14 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-20 grid grid-cols-1 gap-x-12 gap-y-20 lg:grid-cols-2">
         {memberExperiences.map((e, i) => (
           <li key={e.title}>
-            <Reveal delay={(i % 4) * 0.1} className="flex flex-col gap-6">
-            <div className="zoom-frame relative aspect-square w-full overflow-hidden rounded-2xl">
-              <ParallaxImage
-                src={e.image}
-                alt={e.title}
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-              />
-            </div>
+            <Reveal delay={(i % 2) * 0.12}>
+              <article className="group flex flex-col">
+                <div className="zoom-frame relative aspect-[3/2] w-full overflow-hidden">
+                  <ParallaxImage
+                    src={e.image}
+                    alt={e.title}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                  <span className="absolute left-6 top-6 text-[10px] font-medium uppercase tracking-[0.32em] text-white/85">
+                    Members Only
+                  </span>
+                  <span className="absolute bottom-5 right-6 font-serif text-5xl italic text-white/85">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
 
-            <div className="flex flex-col gap-3">
-              <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#1a1a1a]/55">
-                Members Only
-              </p>
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">
-                  {e.title}
-                </h3>
-                <a
-                  href="#giving-circle"
-                  aria-label={`Enquire about ${e.title}`}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-[#1a1a1a]/80 text-[#1a1a1a] transition-colors hover:bg-[#1a1a1a] hover:text-[#faf8f4]"
-                >
-                  <ArrowUpRight className="size-3.5" />
-                </a>
-              </div>
-              <p className="text-sm leading-relaxed text-[#1a1a1a]/65">
-                {e.description}
-              </p>
-            </div>
+                <div className="mt-8 flex flex-col gap-4">
+                  <h3 className="font-serif text-3xl leading-tight tracking-tight text-[#1a1a1a]">
+                    {e.title}
+                  </h3>
+                  <p className="max-w-xl text-[15px] leading-relaxed text-[#1a1a1a]/65">
+                    {e.description}
+                  </p>
+                  <a
+                    href="#giving-circle"
+                    aria-label={`Enquire about ${e.title}`}
+                    className="group/link mt-1 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#1a1a1a]"
+                  >
+                    <span className="border-b border-[#1a1a1a]/25 pb-1 transition-colors duration-700 group-hover/link:border-[#8c734b] group-hover/link:text-[#8c734b]">
+                      Enquire
+                    </span>
+                    <ArrowUpRight className="size-3.5 transition-all duration-700 group-hover/link:translate-x-0.5 group-hover/link:text-[#8c734b]" />
+                  </a>
+                </div>
+              </article>
             </Reveal>
           </li>
         ))}
