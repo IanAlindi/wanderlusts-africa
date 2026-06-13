@@ -5,14 +5,14 @@ export default function MembersHero() {
   return (
     <section className="relative isolate h-[760px] w-full overflow-hidden text-white">
       <Image
-        src="/images/members-hero.jpg"
-        alt="Private members-only retreat at golden hour"
+        src="/images/members-suite.jpg"
+        alt="A private suite at an exclusive safari lodge, opening onto the bush"
         fill
         priority
         sizes="100vw"
         className="object-cover -z-10"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/25 to-black/55" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/65 via-black/35 to-black/70" />
 
       <div className="mx-auto flex h-full max-w-[1100px] flex-col items-center justify-center px-8 text-center">
         <Reveal className="flex flex-col items-center">
