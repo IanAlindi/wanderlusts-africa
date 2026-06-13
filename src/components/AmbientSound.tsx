@@ -114,8 +114,8 @@ export default function AmbientSound() {
 
       <div className="fixed bottom-6 right-6 z-[70] flex items-center gap-3">
         {hint && !playing && (
-          <span className="select-none whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.25em] text-[#1a1a1a]/55">
-            sound on
+          <span className="animate-pulse select-none whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.25em] text-[#1a1a1a]/60">
+            ♪ click anywhere for sound
           </span>
         )}
         <button
