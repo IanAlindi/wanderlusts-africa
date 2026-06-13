@@ -3,6 +3,7 @@ import { DM_Sans, Cardo, Antic_Didone } from "next/font/google";
 import AmbientLayer from "@/components/AmbientLayer";
 import AmbientSound from "@/components/AmbientSound";
 import Cursor from "@/components/Cursor";
+import Grain from "@/components/Grain";
 import ScrollProgress from "@/components/ScrollProgress";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
@@ -50,6 +51,7 @@ export default function RootLayout({
         <AmbientLayer />
         <AmbientSound />
         <Cursor />
+        <Grain />
         {children}
       </body>
     </html>

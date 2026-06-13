@@ -12,7 +12,7 @@ export default function Experiences() {
         heading="Travel That Asks"
         headingAccent="Something of You"
         body="Six ways to move through the world with us. Each one is private by default, designed end-to-end, and led by people who live what they show you."
-        action={{ label: "Read More", href: "#plan" }}
+        action={{ label: "Read More", href: "/book" }}
       />
 
       <ul className="mt-14 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
@@ -33,7 +33,7 @@ export default function Experiences() {
                     {e.title}
                   </h3>
                   <a
-                    href="#plan"
+                    href="/book"
                     aria-label={`Read more about ${e.title}`}
                     className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[#1a1a1a]/80 text-[#1a1a1a] transition-colors duration-500 hover:bg-[#1a1a1a] hover:text-[#faf8f4]"
                   >

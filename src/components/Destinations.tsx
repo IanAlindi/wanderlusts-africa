@@ -12,7 +12,7 @@ export default function Destinations() {
         heading="Journeys Worth"
         headingAccent="Crossing the World For"
         body="Every destination we offer is chosen for more than beauty. It must carry story, atmosphere, cultural depth, and the kind of moments travellers remember years later."
-        action={{ label: "Plan your journey", href: "#plan" }}
+        action={{ label: "Plan your journey", href: "/book" }}
       />
 
       <ul className="mt-20 flex flex-col gap-24">
@@ -49,7 +49,7 @@ export default function Destinations() {
                       {d.description}
                     </p>
                     <a
-                      href="#plan"
+                      href="/book"
                       aria-label={`Plan a journey to ${d.title}`}
                       className="group mt-2 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#1a1a1a]"
                     >

@@ -39,7 +39,7 @@ export default function Hero() {
   return (
     <section
       ref={ref}
-      className="relative h-[820px] w-full overflow-hidden text-white"
+      className="relative h-[100svh] min-h-[680px] w-full overflow-hidden text-white"
     >
       <motion.div
         style={reduce ? undefined : { scale: videoScale }}
@@ -81,7 +81,7 @@ export default function Hero() {
 
         <motion.a
           variants={item}
-          href="#plan"
+          href="/book"
           className="mt-12 inline-flex h-13 items-center justify-center border border-white/70 px-10 text-[11px] font-semibold uppercase tracking-[0.3em] text-white transition-all duration-700 hover:bg-white hover:text-[#1a1a1a]"
         >
           Let Us Plan Your Journey
