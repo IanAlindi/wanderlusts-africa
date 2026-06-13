@@ -16,7 +16,6 @@ export default function AmbientSound() {
   const fadeRef = useRef<number | null>(null);
   const userMutedRef = useRef(false);
   const [playing, setPlaying] = useState(false);
-  const [hint, setHint] = useState(false);
 
   const fadeTo = (target: number, onDone?: () => void) => {
     const audio = audioRef.current;
@@ -42,7 +41,6 @@ export default function AmbientSound() {
       audio.volume = 0;
       await audio.play();
       setPlaying(true);
-      setHint(false);
       fadeTo(TARGET_VOLUME);
     } catch {
       // blocked — leave it; the next interaction will try again
@@ -85,14 +83,8 @@ export default function AmbientSound() {
       window.addEventListener(ev, onInteract, { passive: true })
     );
 
-    // show a gentle one-time hint shortly after load
-    const t = setTimeout(() => {
-      if (audioRef.current?.paused) setHint(true);
-    }, 1400);
-
     return () => {
       events.forEach((ev) => window.removeEventListener(ev, onInteract));
-      clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -113,11 +105,6 @@ export default function AmbientSound() {
       <audio ref={audioRef} src={SRC} loop preload="auto" />
 
       <div className="fixed bottom-6 right-6 z-[70] flex items-center gap-3">
-        {hint && !playing && (
-          <span className="animate-pulse select-none whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.25em] text-[#1a1a1a]/60">
-            ♪ click anywhere for sound
-          </span>
-        )}
         <button
           data-sound-toggle
           onClick={toggle}
