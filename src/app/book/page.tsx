@@ -5,7 +5,7 @@ import BookingForm from "@/components/BookingForm";
 import Reveal from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
-  title: "Book a Private Journey — Wanderlust Africa",
+  title: "Book a Private Journey — The African Wanderlusts",
   description:
     "Apply for a private African journey. Share your travel wishlist and our team will design a bespoke itinerary around your dates, interests and group.",
 };

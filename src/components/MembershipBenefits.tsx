@@ -30,7 +30,7 @@ export default function MembershipBenefits() {
         eyebrow="membership access"
         heading="What Membership"
         headingAccent="Gives You"
-        body="Wanderlust membership is a quiet relationship — built around access, response time and the kind of planning that does not appear on a public site."
+        body="The African Wanderlusts membership is a quiet relationship — built around access, response time and the kind of planning that does not appear on a public site."
       />
 
       <ul className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">

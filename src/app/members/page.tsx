@@ -7,9 +7,9 @@ import Nav from "@/components/Nav";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Members — Wanderlust Africa",
+  title: "Members — The African Wanderlusts",
   description:
-    "Private access to curated journeys, invitation-only experiences and concierge-led planning for Wanderlust Africa members.",
+    "Private access to curated journeys, invitation-only experiences and concierge-led planning for The African Wanderlusts members.",
 };
 
 export default function MembersPage() {

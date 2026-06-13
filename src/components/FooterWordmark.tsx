@@ -28,7 +28,7 @@ export default function FooterWordmark() {
           className="block"
           style={{ fontSize: "clamp(80px, 16vw, 260px)", marginBottom: "-3vw" }}
         >
-          Wanderlust Africa
+          The African Wanderlusts
         </span>
       </motion.p>
     </div>

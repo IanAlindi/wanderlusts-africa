@@ -46,7 +46,7 @@ export default function EnterGate() {
             transition={{ duration: 1.1, delay: 0.3, ease: EASE }}
             className="font-display text-4xl tracking-tight text-[#faf8f4] sm:text-6xl"
           >
-            Wanderlust Africa
+            The African Wanderlusts
           </motion.p>
 
           <motion.span

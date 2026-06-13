@@ -27,10 +27,10 @@ export default function Footer() {
       <div className="mx-auto max-w-[1440px] px-8 pt-20 pb-12">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-6">
-            <a href="/" aria-label="Wanderlust Africa — home">
+            <a href="/" aria-label="The African Wanderlusts — home">
               <Image
                 src="/images/logo.svg"
-                alt="Wanderlust Africa"
+                alt="The African Wanderlusts"
                 width={112}
                 height={112}
                 className="h-28 w-28 object-contain"
@@ -100,7 +100,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-[#1a1a1a]/12 pt-6 text-xs text-[#1a1a1a]/50 md:flex-row md:items-center">
-          <p>© {new Date().getFullYear()} Wanderlust Africa. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} The African Wanderlusts. All rights reserved.</p>
           <p>Private journeys across Africa and beyond.</p>
         </div>
       </div>

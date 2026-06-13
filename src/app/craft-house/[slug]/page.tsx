@@ -20,7 +20,7 @@ export async function generateMetadata({
   const product = products.find((p) => p.slug === slug);
   if (!product) return {};
   return {
-    title: `${product.name} — The Craft House · Wanderlust Africa`,
+    title: `${product.name} — The Craft House · The African Wanderlusts`,
     description: product.blurb,
   };
 }

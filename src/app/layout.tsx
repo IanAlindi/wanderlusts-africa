@@ -30,7 +30,7 @@ const anticDidone = Antic_Didone({
 });
 
 export const metadata: Metadata = {
-  title: "Wanderlusts Africa — Unforgettable Travel Moments",
+  title: "The African Wanderlusts — Unforgettable Travel Moments",
   description:
     "Private African journeys, thoughtfully designed for travellers who want depth, beauty and meaning.",
 };

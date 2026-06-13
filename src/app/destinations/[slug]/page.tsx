@@ -20,7 +20,7 @@ export async function generateMetadata({
   const d = destinations.find((x) => x.slug === slug);
   if (!d) return {};
   return {
-    title: `${d.title} — Wanderlust Africa`,
+    title: `${d.title} — The African Wanderlusts`,
     description: d.description,
   };
 }

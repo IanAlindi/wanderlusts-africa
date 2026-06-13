@@ -44,7 +44,7 @@ export default function ScrollStatement() {
     return (
       <section id="about" className="mx-auto max-w-[1100px] px-8 py-32 text-center">
         <p className="mb-10 text-[11px] font-medium uppercase tracking-[0.4em] text-[#8c734b]">
-          Wanderlust Africa
+          The African Wanderlusts
         </p>
         <p className="font-serif text-3xl leading-snug tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-[44px]">
           {STATEMENT}
@@ -58,7 +58,7 @@ export default function ScrollStatement() {
       <div className="sticky top-0 flex h-screen items-center justify-center">
         <div className="mx-auto max-w-[1000px] px-8 text-center">
           <p className="mb-10 text-[11px] font-medium uppercase tracking-[0.4em] text-[#8c734b]">
-            Wanderlust Africa
+            The African Wanderlusts
           </p>
           <p className="font-serif text-3xl leading-snug tracking-tight text-[#1a1a1a] sm:text-4xl lg:text-5xl">
             {words.map((word, i) => {

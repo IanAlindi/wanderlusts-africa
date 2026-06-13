@@ -5,7 +5,7 @@ import Reveal from "@/components/motion/Reveal";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "The Craft House — Wanderlust Africa",
+  title: "The Craft House — The African Wanderlusts",
   description:
     "Hand-selected works by African artisans. Jewellery, fashion and home décor made to be carried home.",
 };

@@ -36,7 +36,7 @@ export default function GivingCircle() {
           </p>
           <p className="text-sm text-[#6c6c6c]">
             100% of donations reach the programme. Operating costs are absorbed
-            by Wanderlust Africa.
+            by The African Wanderlusts.
           </p>
         </div>
 

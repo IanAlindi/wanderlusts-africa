@@ -67,7 +67,7 @@ export default function Hero() {
           variants={item}
           className="font-display text-5xl leading-[1.06] tracking-tight sm:text-6xl lg:text-7xl"
         >
-          Unforgettable Travel Moments by Africa Wanderlust
+          Unforgettable Travel Moments by The African Wanderlusts
         </motion.h1>
 
         <motion.p

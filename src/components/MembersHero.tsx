@@ -24,7 +24,7 @@ export default function MembersHero() {
         </h1>
 
         <p className="mt-8 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg">
-          Wanderlust members receive access to curated travel experiences,
+          The African Wanderlusts members receive access to curated travel
           priority planning, private invitations, and meaningful impact
           initiatives designed for clients who want more than a standard
           itinerary.
