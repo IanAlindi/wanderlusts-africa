@@ -2,25 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const TARGET_VOLUME = 0.55;
+const TARGET_VOLUME = 0.6;
 const SRC = "/audio-ambient.mp3";
 
 /**
  * Ambient soundscape — loops a flute track quietly in the background.
- * Starts on the user's first interaction (browser autoplay policy) and
- * fades gently. A mute toggle sits bottom-right.
+ * Tries to start on the user's first interaction (browser autoplay policy)
+ * and keeps retrying on subsequent interactions until it succeeds, unless
+ * the user has explicitly muted. A toggle sits bottom-right.
  */
 export default function AmbientSound() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeRef = useRef<number | null>(null);
-  const [playing, setPlaying] = useState(false);
   const userMutedRef = useRef(false);
+  const [playing, setPlaying] = useState(false);
+  const [hint, setHint] = useState(false);
 
   const fadeTo = (target: number, onDone?: () => void) => {
     const audio = audioRef.current;
     if (!audio) return;
     if (fadeRef.current) cancelAnimationFrame(fadeRef.current);
-
     const step = () => {
       const diff = target - audio.volume;
       if (Math.abs(diff) < 0.01) {
@@ -28,47 +29,62 @@ export default function AmbientSound() {
         onDone?.();
         return;
       }
-      audio.volume = Math.max(0, Math.min(1, audio.volume + diff * 0.04));
+      audio.volume = Math.max(0, Math.min(1, audio.volume + diff * 0.05));
       fadeRef.current = requestAnimationFrame(step);
     };
     step();
   };
 
-  const start = () => {
+  const start = async () => {
     const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = 0;
-    audio
-      .play()
-      .then(() => {
-        setPlaying(true);
-        fadeTo(TARGET_VOLUME);
-      })
-      .catch(() => {});
+    if (!audio || userMutedRef.current) return;
+    try {
+      audio.volume = 0;
+      await audio.play();
+      setPlaying(true);
+      setHint(false);
+      fadeTo(TARGET_VOLUME);
+    } catch {
+      // blocked — leave it; the next interaction will try again
+    }
   };
 
   const stop = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    fadeTo(0, () => {
-      audio.pause();
-      setPlaying(false);
-    });
+    fadeTo(0, () => audio.pause());
     setPlaying(false);
   };
 
-  // start gently on the first interaction anywhere, unless the user muted
+  // Keep trying to start on interactions until it's actually playing.
   useEffect(() => {
-    const onFirst = () => {
-      if (!userMutedRef.current) start();
+    const onInteract = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      // ignore clicks on the toggle itself — it manages its own state
+      if (target?.closest("[data-sound-toggle]")) return;
+      const audio = audioRef.current;
+      if (audio && !audio.paused) return;
+      start();
     };
-    window.addEventListener("pointerdown", onFirst, { once: true });
-    return () => window.removeEventListener("pointerdown", onFirst);
+    window.addEventListener("pointerdown", onInteract);
+    window.addEventListener("keydown", onInteract);
+
+    // show a gentle one-time hint shortly after load
+    const t = setTimeout(() => {
+      if (audioRef.current?.paused) setHint(true);
+    }, 1400);
+
+    return () => {
+      window.removeEventListener("pointerdown", onInteract);
+      window.removeEventListener("keydown", onInteract);
+      clearTimeout(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toggle = () => {
-    if (playing) {
+    const audio = audioRef.current;
+    if (audio && !audio.paused) {
       userMutedRef.current = true;
       stop();
     } else {
@@ -80,25 +96,40 @@ export default function AmbientSound() {
   return (
     <>
       <audio ref={audioRef} src={SRC} loop preload="auto" />
-      <button
-        onClick={toggle}
-        aria-pressed={playing}
-        aria-label={playing ? "Mute ambient sound" : "Play ambient sound"}
-        title={playing ? "Mute ambient sound" : "Play ambient sound"}
-        className="fixed bottom-6 right-6 z-[70] flex size-11 items-center justify-center gap-[3px] rounded-full border border-white/70 bg-transparent mix-blend-difference transition-transform duration-500 hover:scale-110"
-      >
-        {[0, 1, 2, 3].map((i) => (
-          <span
-            key={i}
-            className={`w-[2px] rounded-full bg-white ${playing ? "eq-bar" : "h-[5px]"}`}
-            style={
-              playing
-                ? { animationDelay: `${i * 0.18}s`, height: "14px" }
-                : undefined
-            }
-          />
-        ))}
-      </button>
+
+      <div className="fixed bottom-6 right-6 z-[70] flex items-center gap-3">
+        {hint && !playing && (
+          <span className="select-none whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.25em] text-[#1a1a1a]/55">
+            sound on
+          </span>
+        )}
+        <button
+          data-sound-toggle
+          onClick={toggle}
+          aria-pressed={playing}
+          aria-label={playing ? "Mute ambient sound" : "Play ambient sound"}
+          title={playing ? "Mute ambient sound" : "Play ambient sound"}
+          className={`flex size-11 items-center justify-center gap-[3px] rounded-full border backdrop-blur-sm transition-all duration-500 hover:scale-110 ${
+            playing
+              ? "border-[#1a1a1a]/20 bg-white/70"
+              : "border-[#1a1a1a]/30 bg-white/80"
+          }`}
+        >
+          {[0, 1, 2, 3].map((i) => (
+            <span
+              key={i}
+              className={`w-[2px] rounded-full bg-[#1a1a1a] ${
+                playing ? "eq-bar" : "h-[5px]"
+              }`}
+              style={
+                playing
+                  ? { animationDelay: `${i * 0.18}s`, height: "14px" }
+                  : undefined
+              }
+            />
+          ))}
+        </button>
+      </div>
     </>
   );
 }
