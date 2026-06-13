@@ -56,8 +56,22 @@ export default function AmbientSound() {
     setPlaying(false);
   };
 
-  // Keep trying to start on interactions until it's actually playing.
+  // Try to autoplay immediately, then keep trying on the first interaction
+  // of any kind until it actually starts (browsers block audio until then).
   useEffect(() => {
+    // best-effort immediate autoplay (works for trusted/returning visitors)
+    start();
+
+    const events = [
+      "pointerdown",
+      "click",
+      "keydown",
+      "touchstart",
+      "scroll",
+      "wheel",
+      "mousemove",
+    ] as const;
+
     const onInteract = (e: Event) => {
       const target = e.target as HTMLElement | null;
       // ignore clicks on the toggle itself — it manages its own state
@@ -66,8 +80,10 @@ export default function AmbientSound() {
       if (audio && !audio.paused) return;
       start();
     };
-    window.addEventListener("pointerdown", onInteract);
-    window.addEventListener("keydown", onInteract);
+
+    events.forEach((ev) =>
+      window.addEventListener(ev, onInteract, { passive: true })
+    );
 
     // show a gentle one-time hint shortly after load
     const t = setTimeout(() => {
@@ -75,8 +91,7 @@ export default function AmbientSound() {
     }, 1400);
 
     return () => {
-      window.removeEventListener("pointerdown", onInteract);
-      window.removeEventListener("keydown", onInteract);
+      events.forEach((ev) => window.removeEventListener(ev, onInteract));
       clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
