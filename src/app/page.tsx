@@ -4,6 +4,7 @@ import ClosingCTA from "@/components/ClosingCTA";
 import CraftHouse from "@/components/CraftHouse";
 import Destinations from "@/components/Destinations";
 import Experiences from "@/components/Experiences";
+import Fleet from "@/components/Fleet";
 import Footer from "@/components/Footer";
 import EnterGate from "@/components/EnterGate";
 import Hero from "@/components/Hero";
@@ -24,6 +25,7 @@ export default function Home() {
       <Approach />
       <Experiences />
       <StatsBand />
+      <Fleet />
       <CinematicBand />
       <CraftHouse />
       <ClosingCTA />
