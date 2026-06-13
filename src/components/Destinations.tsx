@@ -49,7 +49,7 @@ export default function Destinations() {
                       {d.description}
                     </p>
                     <a
-                      href="/book"
+                      href={`/destinations/${d.slug}`}
                       aria-label={`Plan a journey to ${d.title}`}
                       className="group mt-2 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#1a1a1a]"
                     >
