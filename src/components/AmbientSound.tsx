@@ -71,9 +71,15 @@ export default function AmbientSound() {
     ] as const;
 
     const onInteract = (e: Event) => {
-      const target = e.target as HTMLElement | null;
-      // ignore clicks on the toggle itself — it manages its own state
-      if (target?.closest("[data-sound-toggle]")) return;
+      // scroll/wheel fire with document as target, which has no closest()
+      const target = e.target;
+      if (
+        target instanceof Element &&
+        target.closest("[data-sound-toggle]")
+      ) {
+        // ignore the toggle itself — it manages its own state
+        return;
+      }
       const audio = audioRef.current;
       if (audio && !audio.paused) return;
       start();
