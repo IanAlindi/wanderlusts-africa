@@ -22,7 +22,7 @@ export default function GivingCircle() {
         eyebrow="the giving circle"
         heading="Travel With"
         headingAccent="Purpose"
-        body="A quiet member initiative that supports African students through school fees, exam costs, books and university transition support. Reach out to learn how you can be part of it."
+        body="A quiet member initiative that pairs members with young people finding their footing — offering guidance, encouragement and the occasional open door. Reach out to learn how you can be part of it."
       />
 
       <Reveal
@@ -31,16 +31,17 @@ export default function GivingCircle() {
       >
         <div className="md:col-span-2 flex flex-col gap-4">
           <h3 className="font-serif text-3xl tracking-tight text-[#1a1a1a]">
-            Support a Student
+            Mentor a Young Person
           </h3>
           <p className="text-base leading-relaxed text-[#1a1a1a]/70">
-            Contributions go directly toward selected students in our partner
-            programmes across Kenya, Tanzania and Rwanda. Tell us you&apos;d like
-            to help and our team will share the ways you can get involved.
+            Members give what is hardest to buy — time, perspective and honest
+            counsel. Mentors are matched with a young person by field and
+            interest, and meet on a rhythm that suits them both. Tell us
+            you&apos;d like to help and our team will share how it works.
           </p>
           <p className="text-sm text-[#1a1a1a]/50">
-            100% of support reaches the programme. Operating costs are absorbed
-            by The African Wanderlusts.
+            No expertise required beyond your own experience. A few
+            conversations a year is enough to matter.
           </p>
         </div>
 
@@ -50,8 +51,8 @@ export default function GivingCircle() {
               Thank you.
             </h4>
             <p className="text-base leading-relaxed text-[#1a1a1a]/70">
-              Your enquiry is in. Our team will be in touch with the ways you can
-              support a student through the Giving Circle.
+              Your enquiry is in. Our team will be in touch about mentoring
+              through the Giving Circle, and how a match is made.
             </p>
           </div>
         ) : (
@@ -85,10 +86,20 @@ export default function GivingCircle() {
             </div>
 
             <div>
-              <label className={lbl} htmlFor="supporterMessage">How Would You Like to Help?</label>
+              <label className={lbl} htmlFor="supporterField">Your Field or Background</label>
+              <input
+                id="supporterField"
+                type="text"
+                placeholder="e.g. law, medicine, hospitality, the arts"
+                className={field}
+              />
+            </div>
+
+            <div>
+              <label className={lbl} htmlFor="supporterMessage">What Could You Offer a Mentee?</label>
               <textarea
                 id="supporterMessage"
-                placeholder="A note on how you'd like to be involved (optional)."
+                placeholder="A note on the guidance you could offer, and how much time you have (optional)."
                 rows={4}
                 className={area}
               />
@@ -98,7 +109,7 @@ export default function GivingCircle() {
               type="submit"
               className="mt-1 inline-flex h-14 items-center justify-center self-start bg-[#1a1a1a] px-12 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#faf8f4] transition-colors duration-700 hover:bg-[#8c734b]"
             >
-              Enquire About Supporting
+              Enquire About Mentoring
             </button>
           </form>
         )}

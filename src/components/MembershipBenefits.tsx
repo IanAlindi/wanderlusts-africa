@@ -4,7 +4,7 @@ import Reveal from "./motion/Reveal";
 const benefits = [
   {
     title: "Priority Private Trip Planning",
-    body: "Your inquiry is routed to a senior planner with a one-business-day response, then handled by a single point of contact end-to-end.",
+    body: "Your enquiry is routed to a senior planner with a one-business-day response, then handled by a single point of contact end-to-end.",
   },
   {
     title: "Invitation-Only Journeys",

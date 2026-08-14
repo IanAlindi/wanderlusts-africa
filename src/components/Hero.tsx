@@ -60,7 +60,7 @@ export default function Hero() {
           variants={item}
           className="mb-7 text-[11px] font-medium uppercase tracking-[0.45em] text-white/80"
         >
-          Private African Journeys
+          Personalised Journeys
         </motion.p>
 
         <motion.h1
@@ -74,7 +74,7 @@ export default function Hero() {
           variants={item}
           className="mt-8 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg"
         >
-          We take beyond the ordinary, to places where cultures come alive,
+          We take you beyond the ordinary, to places where cultures come alive,
           landscapes leave you breathless, and every moment becomes a story to
           tell.
         </motion.p>

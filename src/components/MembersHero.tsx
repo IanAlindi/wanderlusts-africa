@@ -5,8 +5,8 @@ export default function MembersHero() {
   return (
     <section className="relative isolate h-[760px] w-full overflow-hidden text-white">
       <Image
-        src="/images/members-suite.jpg"
-        alt="A private suite at an exclusive safari lodge, opening onto the bush"
+        src="/images/members-hero-coast.jpg"
+        alt="A private infinity pool on a clifftop terrace above the Amalfi Coast at golden hour"
         fill
         priority
         sizes="100vw"
@@ -25,8 +25,8 @@ export default function MembersHero() {
 
         <p className="mt-8 max-w-2xl text-base leading-relaxed text-white/90 sm:text-lg">
           The African Wanderlusts members receive access to curated travel
-          priority planning, private invitations, and meaningful impact
-          initiatives designed for clients who want more than a standard
+          experiences, priority planning, private invitations, and meaningful
+          impact initiatives designed for clients who want more than a standard
           itinerary.
         </p>
 

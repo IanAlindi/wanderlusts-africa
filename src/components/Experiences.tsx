@@ -11,7 +11,7 @@ export default function Experiences() {
         eyebrow="experiences"
         heading="Travel That Asks"
         headingAccent="Something of You"
-        body="Six ways to move through the world with us. Each one is private by default, designed end-to-end, and led by people who live what they show you."
+        body="Ten ways to move through the world with us. Each one is private by default, designed end-to-end, and led by people who live what they show you."
         action={{ label: "Read More", href: "/book" }}
       />
 

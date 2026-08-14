@@ -37,7 +37,7 @@ export default function Footer() {
               />
             </a>
             <p className="max-w-[420px] text-sm leading-relaxed text-[#1a1a1a]/65">
-              Private African journeys, thoughtfully designed for travellers
+              Personalised journeys, thoughtfully designed for travellers
               who want depth, beauty and meaning.
             </p>
           </div>

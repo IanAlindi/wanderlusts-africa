@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 
 const STATEMENT =
-  "Private African journeys, thoughtfully designed for travellers who want depth, beauty and meaning.";
+  "Personalised journeys, thoughtfully designed for travellers who want depth, beauty and meaning.";
 
 const words = STATEMENT.split(" ");
 

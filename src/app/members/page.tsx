@@ -1,9 +1,9 @@
 import Footer from "@/components/Footer";
 import GivingCircle from "@/components/GivingCircle";
-import MemberExperiences from "@/components/MemberExperiences";
+import MembersAccessForm from "@/components/MembersAccessForm";
 import MembersHero from "@/components/MembersHero";
-import MembershipBenefits from "@/components/MembershipBenefits";
 import Nav from "@/components/Nav";
+import PrivateCollection from "@/components/PrivateCollection";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -17,8 +17,8 @@ export default function MembersPage() {
     <main className="bg-white">
       <Nav />
       <MembersHero />
-      <MembershipBenefits />
-      <MemberExperiences />
+      <PrivateCollection />
+      <MembersAccessForm />
       <GivingCircle />
       <Footer />
     </main>

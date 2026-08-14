@@ -37,7 +37,7 @@ export default function EnterGate() {
             transition={{ duration: 1, delay: 0.15, ease: EASE }}
             className="text-[11px] font-medium uppercase tracking-[0.45em] text-[#faf8f4]/50"
           >
-            Private African Journeys
+            Personalised Journeys
           </motion.p>
 
           <motion.p

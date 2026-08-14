@@ -23,7 +23,7 @@ export const destinations: Destination[] = [
       "Great Migration river crossings in season",
     ],
     bestTime: "July – October",
-    image: "/images/dest-maasai-mara.jpg",
+    image: "/images/dest-mara-balloon.jpg",
   },
   {
     title: "Serengeti National Park, Tanzania",
@@ -39,7 +39,7 @@ export const destinations: Destination[] = [
       "Northern Mara River crossings",
     ],
     bestTime: "Year-round",
-    image: "/images/dest-serengeti.jpg",
+    image: "/images/dest-serengeti-camp.jpg",
   },
   {
     title: "Zanzibar Island, Tanzania",
@@ -55,7 +55,7 @@ export const destinations: Destination[] = [
       "Sunset dhow sailing",
     ],
     bestTime: "June – October",
-    image: "/images/dest-zanzibar.jpg",
+    image: "/images/dest-zanzibar-beach.jpg",
   },
   {
     title: "Victoria Falls, Zambia & Zimbabwe",
@@ -71,7 +71,7 @@ export const destinations: Destination[] = [
       "Devil's Pool at the falls' edge (seasonal)",
     ],
     bestTime: "June – August",
-    image: "/images/dest-victoria-falls.jpg",
+    image: "/images/dest-victoria-falls-heli.jpg",
   },
   {
     title: "Maldives",
@@ -87,13 +87,13 @@ export const destinations: Destination[] = [
       "Private dining on sandbanks",
     ],
     bestTime: "November – April",
-    image: "/images/dest-maldives.jpg",
+    image: "/images/dest-maldives-reef.jpg",
   },
   {
     title: "Italy — Rome, Tuscany, Amalfi, Naples, Sardinia",
     slug: "italy",
     description:
-      "From private dinners in Roman palazzos to vineyard mornings in Tuscany, cliffside Amalfi suites, the rawer pulse of Naples and Sardinia's emerald coves — one country, six distinct journeys.",
+      "From private dinners in Roman palazzos to vineyard mornings in Tuscany, cliffside Amalfi suites, the rawer pulse of Naples and Sardinia's emerald coves — one country, five distinct journeys.",
     longDescription:
       "One country, several distinct journeys. Private dinners in Roman palazzos, vineyard mornings in Tuscany, cliffside suites on the Amalfi Coast, the rawer pulse of Naples, and the emerald coves of Sardinia. We thread them together with private transfers and a single point of contact, so the only thing you carry between cities is the anticipation of the next.",
     highlights: [
@@ -103,7 +103,7 @@ export const destinations: Destination[] = [
       "Sardinia's emerald coast",
     ],
     bestTime: "April – June, September – October",
-    image: "/images/dest-italy.jpg",
+    image: "/images/dest-italy-tuscany.jpg",
   },
   {
     title: "Cape Town, South Africa",
@@ -120,7 +120,7 @@ export const destinations: Destination[] = [
       "Cape Point and the peninsula",
     ],
     bestTime: "November – March",
-    image: "/images/dest-capetown.jpg",
+    image: "/images/dest-capetown-cableway.jpg",
   },
 ];
 
@@ -135,52 +135,49 @@ export const experiences: Experience[] = [
     title: "Wildlife Safaris",
     description:
       "Private game drives in low-density concessions, walking safaris with veteran trackers, and fly-camps under the stars.",
-    image: "/images/exp-wildlife.jpg",
+    image: "/images/exp-safari.jpg",
   },
   {
     title: "Beach Escapes",
     description:
       "Indian Ocean islands, overwater villas and quiet coastal hideaways with a beach you'll likely have to yourself.",
-    image: "/images/exp-beach.jpg",
+    image: "/images/exp-beach-villa.jpg",
   },
   {
     title: "Cultural Journeys",
     description:
       "Time with artisans, elders and historians — invited into communities that rarely host outsiders.",
-    image: "/images/exp-cultural.jpg",
+    image: "/images/exp-cultural-dance.jpg",
   },
   {
     title: "Private Tours",
     description:
       "Itineraries shaped around your pace, your interests and your party — never grouped, never scripted.",
-    image: "/images/exp-private.jpg",
+    image: "/images/exp-private-tour.jpg",
   },
   {
     title: "Food & Wine Journeys",
     description:
       "Chefs' tables, harvest visits and tasting flights guided by people who make what you're drinking.",
-    image: "/images/exp-food-wine.jpg",
+    image: "/images/exp-wine-tasting.jpg",
   },
   {
-    title: "Desert Expeditions",
+    title: "Festivals & Live Events",
     description:
-      "Namib dunes, Saharan caravans and quiet camps where the silence becomes its own landscape.",
-    image: "/images/exp-desert.jpg",
+      "VIP access to Tomorrowland and the world's great festivals — premium viewing, private transfers and accommodation held around the dates.",
+    image: "/images/exp-festival.jpg",
   },
-];
-
-export const memberExperiences: Experience[] = [
   {
     title: "Private Golf Escapes",
     description:
-      "Tee times at members-only courses across Africa, the Mediterranean and the Gulf — paired with private aviation and on-property villas.",
-    image: "/images/mem-golf.jpg",
+      "Tee times at exclusive courses across Africa, the Mediterranean and the Gulf — paired with private aviation and on-property villas.",
+    image: "/images/exp-golf-bush.jpg",
   },
   {
     title: "Monaco Grand Prix Access",
     description:
-      "Balcony suites above the harbour chicane, paddock invitations and post-race dinners at private residences along Côte d'Azur.",
-    image: "/images/mem-monaco.jpg",
+      "Balcony suites above the harbour chicane, paddock invitations and post-race dinners at private residences along the Côte d'Azur.",
+    image: "/images/exp-monaco-gp.jpg",
   },
   {
     title: "Tuscany Wine Journeys",
@@ -192,7 +189,7 @@ export const memberExperiences: Experience[] = [
     title: "Bespoke Honeymoon Planning",
     description:
       "Privately designed honeymoons across two or three destinations, with concierge-managed transitions and a single point of contact throughout.",
-    image: "/images/mem-honeymoon.jpg",
+    image: "/images/exp-honeymoon-sunset.jpg",
   },
 ];
 
@@ -217,7 +214,7 @@ export const products: Product[] = [
     categoryGroup: "Jewellery",
     blurb: "Bold coral beads with gold accents.",
     description:
-      "A ceremonial beaded set rooted in Benin Kingdom tradition, where coral has long signified nobility and spiritual authority. Each bead is individually hand-drilled, strung in sequence by a master jeweller in Benin City, and finished with 22-karat gold-plated spacers. The weight and warmth of real coral makes this a piece that is felt as much as seen — substantial, ceremonial, and entirely one-of-a-kind.",
+      "A ceremonial beaded set rooted in Benin Kingdom tradition, where coral has long signified nobility and spiritual authority. Each bead is individually hand-drilled, strung in sequence by a master jeweller in Benin City, and finished with 22-karat gold-plated spacers. The weight and warmth of real coral make this a piece that is felt as much as seen — substantial, ceremonial, and entirely one-of-a-kind.",
     price: "$118",
     image: "/images/product-coral-set.jpg",
     origin: "Benin City, Nigeria",
@@ -230,7 +227,7 @@ export const products: Product[] = [
     categoryGroup: "Jewellery",
     blurb: "Layered cowrie shell statement piece.",
     description:
-      "Cowrie shells have been used as currency, talisman, and adornment across sub-Saharan Africa for thousands of years. This layered necklace is handstrung by artisans in coastal Accra, combining sun-bleached natural cowries with hand-knotted linen cord in tonal shades. It wears beautifully alone or layered — light against the skin, resonant with the memory of the sea it came from.",
+      "Cowrie shells have been used as currency, talismans and adornment across sub-Saharan Africa for thousands of years. This layered necklace is handstrung by artisans in coastal Accra, combining sun-bleached natural cowries with hand-knotted linen cord in tonal shades. It wears beautifully alone or layered — light against the skin, resonant with the memory of the sea it came from.",
     price: "$96",
     image: "/images/product-cowrie-necklace.jpg",
     origin: "Accra, Ghana",
