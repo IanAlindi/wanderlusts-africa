@@ -28,10 +28,10 @@ export default function Approach() {
 
           {/* Left — atmospheric image */}
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <div className="zoom-frame relative aspect-[4/5] w-full overflow-hidden">
+            <div className="zoom-frame relative aspect-square w-full overflow-hidden">
               <ParallaxImage
-                src="/images/members-suite.jpg"
-                alt="A private suite at an exclusive safari lodge, opening onto the bush"
+                src="/images/approach-jet.jpg"
+                alt="A private jet banking over mountains and glacial lakes at golden hour"
                 sizes="(min-width: 1024px) 42vw, 100vw"
               />
             </div>
