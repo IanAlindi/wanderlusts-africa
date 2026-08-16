@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { collectFormFields } from "@/lib/collectFormFields";
 
 const titles = ["Mr", "Mrs", "Ms", "Mx", "Dr", "Prof", "Other"];
 
@@ -90,11 +91,43 @@ function SectionCard({
 export default function BookingForm() {
   const [experiences, setExperiences] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const toggle = (v: string) =>
     setExperiences((prev) =>
       prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v]
     );
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+
+    const fields = collectFormFields(e.currentTarget, [
+      { label: "Experience Types", value: experiences.join(", ") },
+    ]);
+
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formName: "Booking Enquiry",
+          subjectLine: "New booking enquiry — The African Wanderlusts",
+          fields,
+        }),
+      });
+      if (!res.ok) throw new Error();
+      setSubmitted(true);
+    } catch {
+      setError(
+        "Something went wrong sending your enquiry. Please try again, or email us directly."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (submitted) {
     return (
@@ -133,13 +166,7 @@ export default function BookingForm() {
   }
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSubmitted(true);
-      }}
-      className="flex flex-col gap-6"
-    >
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       {/* 01 — About You */}
       <SectionCard n="01" title="About You">
         <div className="flex flex-col gap-5">
@@ -332,10 +359,16 @@ export default function BookingForm() {
       <div className="flex flex-col gap-4 pt-2">
         <button
           type="submit"
-          className="inline-flex h-15 w-full items-center justify-center bg-[#1a1a1a] text-[11px] font-semibold uppercase tracking-[0.3em] text-[#faf8f4] transition-colors duration-700 hover:bg-[#8c734b]"
+          disabled={submitting}
+          className="inline-flex h-15 w-full items-center justify-center bg-[#1a1a1a] text-[11px] font-semibold uppercase tracking-[0.3em] text-[#faf8f4] transition-colors duration-700 hover:bg-[#8c734b] disabled:opacity-50"
         >
-          Submit Your Enquiry
+          {submitting ? "Sending…" : "Submit Your Enquiry"}
         </button>
+        {error && (
+          <p className="text-center text-xs leading-relaxed text-red-700">
+            {error}
+          </p>
+        )}
         <p className="text-center text-xs leading-relaxed text-[#1a1a1a]/40">
           Held in the strictest confidence. Reviewed personally by a senior
           planner, with a response within one business day.

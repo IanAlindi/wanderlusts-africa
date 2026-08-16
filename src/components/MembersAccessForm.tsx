@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { collectFormFields } from "@/lib/collectFormFields";
 
 const titles = ["Mr", "Mrs", "Ms", "Mx", "Dr", "Prof", "Other"];
 
@@ -41,10 +42,43 @@ export default function MembersAccessForm() {
   const [selected, setSelected] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
 
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const toggle = (v: string) =>
     setSelected((prev) =>
       prev.includes(v) ? prev.filter((x) => x !== v) : [...prev, v]
     );
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+
+    const fields = collectFormFields(e.currentTarget, [
+      { label: "What Matters Most to You", value: selected.join(", ") },
+    ]);
+
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formName: "Membership Access Request",
+          subjectLine: "New membership access request — The African Wanderlusts",
+          fields,
+        }),
+      });
+      if (!res.ok) throw new Error();
+      setSubmitted(true);
+    } catch {
+      setError(
+        "Something went wrong sending your request. Please try again, or email us directly."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <section id="membership-access" className="mx-auto max-w-[1440px] px-8 py-28">
@@ -71,10 +105,10 @@ export default function MembersAccessForm() {
               Prefer to speak with us directly?
             </p>
             <a
-              href="mailto:hello@wanderlustafrica.com"
+              href="mailto:info@theafricanwanderlusts.com"
               className="mt-3 inline-block text-sm text-[#1a1a1a] underline decoration-[#1a1a1a]/30 underline-offset-4 transition-colors duration-700 hover:text-[#8c734b] hover:decoration-[#8c734b]"
             >
-              hello@wanderlustafrica.com
+              info@theafricanwanderlusts.com
             </a>
           </div>
         </div>
@@ -107,10 +141,7 @@ export default function MembersAccessForm() {
             </div>
           ) : (
             <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSubmitted(true);
-              }}
+              onSubmit={handleSubmit}
               className="flex flex-col gap-6 border border-[#1a1a1a]/10 bg-white p-8 lg:p-12"
             >
               <div className="max-w-[200px]">
@@ -203,10 +234,16 @@ export default function MembersAccessForm() {
 
               <button
                 type="submit"
-                className="mt-1 inline-flex h-14 w-full items-center justify-center bg-[#1a1a1a] text-[11px] font-semibold uppercase tracking-[0.3em] text-[#faf8f4] transition-colors duration-700 hover:bg-[#8c734b]"
+                disabled={submitting}
+                className="mt-1 inline-flex h-14 w-full items-center justify-center bg-[#1a1a1a] text-[11px] font-semibold uppercase tracking-[0.3em] text-[#faf8f4] transition-colors duration-700 hover:bg-[#8c734b] disabled:opacity-50"
               >
-                Request Membership Access
+                {submitting ? "Sending…" : "Request Membership Access"}
               </button>
+              {error && (
+                <p className="text-center text-xs leading-relaxed text-red-700">
+                  {error}
+                </p>
+              )}
               <p className="text-center text-xs leading-relaxed text-[#1a1a1a]/40">
                 By request and introduction. Reviewed personally, in confidence,
                 with a response within one business day.

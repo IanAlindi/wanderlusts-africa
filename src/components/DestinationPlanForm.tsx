@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { collectFormFields } from "@/lib/collectFormFields";
 
 const months = [
   "January", "February", "March", "April", "May", "June",
@@ -19,6 +20,36 @@ export default function DestinationPlanForm({
   destination: string;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+
+    const fields = collectFormFields(e.currentTarget, []);
+
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formName: "Destination Enquiry",
+          subjectLine: `New destination enquiry — ${destination}`,
+          fields: [{ label: "Destination", value: destination }, ...fields],
+        }),
+      });
+      if (!res.ok) throw new Error();
+      setSubmitted(true);
+    } catch {
+      setError(
+        "Something went wrong sending your enquiry. Please try again, or email us directly."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (submitted) {
     return (
@@ -49,10 +80,7 @@ export default function DestinationPlanForm({
 
   return (
     <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSubmitted(true);
-      }}
+      onSubmit={handleSubmit}
       className="flex flex-col gap-5 border border-[#1a1a1a]/10 bg-white p-8 lg:p-10"
     >
       <div>
@@ -106,10 +134,16 @@ export default function DestinationPlanForm({
 
       <button
         type="submit"
-        className="mt-1 inline-flex h-14 w-full items-center justify-center bg-[#1a1a1a] text-[11px] font-semibold uppercase tracking-[0.3em] text-[#faf8f4] transition-colors duration-700 hover:bg-[#8c734b]"
+        disabled={submitting}
+        className="mt-1 inline-flex h-14 w-full items-center justify-center bg-[#1a1a1a] text-[11px] font-semibold uppercase tracking-[0.3em] text-[#faf8f4] transition-colors duration-700 hover:bg-[#8c734b] disabled:opacity-50"
       >
-        Request This Journey
+        {submitting ? "Sending…" : "Request This Journey"}
       </button>
+      {error && (
+        <p className="text-center text-[11px] leading-relaxed text-red-700">
+          {error}
+        </p>
+      )}
       <p className="text-center text-[11px] leading-relaxed text-[#1a1a1a]/40">
         No obligation. We respond within one business day.
       </p>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import SectionIntro from "./SectionIntro";
 import Reveal from "./motion/Reveal";
+import { collectFormFields } from "@/lib/collectFormFields";
 
 const field =
   "h-14 w-full rounded-none border border-[#1a1a1a]/15 bg-white px-5 text-[15px] text-[#1a1a1a] placeholder-[#1a1a1a]/30 outline-none transition focus:border-[#8c734b] focus:ring-1 focus:ring-[#8c734b]/25";
@@ -15,6 +16,36 @@ const lbl =
 
 export default function GivingCircle() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+
+    const fields = collectFormFields(e.currentTarget, []);
+
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formName: "Giving Circle — Mentoring Enquiry",
+          subjectLine: "New mentoring enquiry — The Giving Circle",
+          fields,
+        }),
+      });
+      if (!res.ok) throw new Error();
+      setSubmitted(true);
+    } catch {
+      setError(
+        "Something went wrong sending your enquiry. Please try again, or email us directly."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <section id="giving-circle" className="mx-auto max-w-[1440px] px-8 py-28">
@@ -58,10 +89,7 @@ export default function GivingCircle() {
         ) : (
           <form
             className="md:col-span-3 flex flex-col gap-5"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSubmitted(true);
-            }}
+            onSubmit={handleSubmit}
           >
             <div>
               <label className={lbl} htmlFor="supporterName">Name</label>
@@ -107,10 +135,14 @@ export default function GivingCircle() {
 
             <button
               type="submit"
-              className="mt-1 inline-flex h-14 items-center justify-center self-start bg-[#1a1a1a] px-12 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#faf8f4] transition-colors duration-700 hover:bg-[#8c734b]"
+              disabled={submitting}
+              className="mt-1 inline-flex h-14 items-center justify-center self-start bg-[#1a1a1a] px-12 text-[11px] font-semibold uppercase tracking-[0.3em] text-[#faf8f4] transition-colors duration-700 hover:bg-[#8c734b] disabled:opacity-50"
             >
-              Enquire About Mentoring
+              {submitting ? "Sending…" : "Enquire About Mentoring"}
             </button>
+            {error && (
+              <p className="text-[11px] leading-relaxed text-red-700">{error}</p>
+            )}
           </form>
         )}
       </Reveal>

@@ -62,10 +62,10 @@ export default function Footer() {
               contact
             </h3>
             <a
-              href="mailto:hello@wanderlustafrica.com"
+              href="mailto:info@theafricanwanderlusts.com"
               className="text-sm text-[#1a1a1a]/75 transition-colors duration-700 hover:text-[#8c734b]"
             >
-              hello@wanderlustafrica.com
+              info@theafricanwanderlusts.com
             </a>
             <p className="text-sm text-[#1a1a1a]/75">+ 123 456 789 000</p>
 

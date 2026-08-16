@@ -113,10 +113,10 @@ export default function BookPage() {
                 Prefer to reach us directly?
               </p>
               <a
-                href="mailto:hello@wanderlustafrica.com"
+                href="mailto:info@theafricanwanderlusts.com"
                 className="text-sm text-[#1a1a1a] underline underline-offset-4 decoration-[#1a1a1a]/30 hover:decoration-[#1a1a1a]"
               >
-                hello@wanderlustafrica.com
+                info@theafricanwanderlusts.com
               </a>
               <p className="text-sm text-[#1a1a1a]/50">+123 456 789 000</p>
             </div>
