@@ -9,8 +9,10 @@ import EnterGate from "@/components/EnterGate";
 import Hero from "@/components/Hero";
 import KineticStrip from "@/components/KineticStrip";
 import Nav from "@/components/Nav";
+import Ornament from "@/components/Ornament";
 import ScrollStatement from "@/components/ScrollStatement";
 import StatsBand from "@/components/StatsBand";
+import Testimonials from "@/components/Testimonials";
 
 export default function Home() {
   return (
@@ -21,11 +23,14 @@ export default function Home() {
       <ScrollStatement />
       <KineticStrip />
       <Destinations />
+      <Ornament />
       <Approach />
+      <Ornament />
       <Experiences />
       <StatsBand />
       <CinematicBand />
       <CraftHouse />
+      <Testimonials />
       <ClosingCTA />
       <Footer />
     </main>

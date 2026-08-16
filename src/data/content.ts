@@ -287,6 +287,20 @@ export const products: Product[] = [
   },
 ];
 
+export type Testimonial = {
+  quote: string;
+  name: string;
+  journey: string;
+};
+
+/**
+ * Real client testimonials only. The Testimonials section hides itself
+ * while this list is empty, so nothing invented is ever shown as genuine.
+ * Add entries as clients give permission, e.g.
+ *   { quote: "…", name: "A. Mwangi", journey: "Maasai Mara, 2026" }
+ */
+export const testimonials: Testimonial[] = [];
+
 export const navLinks = [
   { label: "Destinations", href: "/#destinations" },
   { label: "Experiences", href: "/#experiences" },
