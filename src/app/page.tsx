@@ -23,7 +23,6 @@ export default function Home() {
       <ScrollStatement />
       <KineticStrip />
       <Destinations />
-      <Ornament />
       <Approach />
       <Ornament />
       <Experiences />
