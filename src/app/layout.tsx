@@ -48,6 +48,20 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: "/",
     locale: "en_GB",
+    images: [
+      {
+        url: "/images/og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "An acacia tree silhouetted against an African sunset",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/images/og.jpg"],
   },
 };
 
