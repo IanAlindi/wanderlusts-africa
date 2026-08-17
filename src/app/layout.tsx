@@ -53,7 +53,7 @@ export const metadata: Metadata = {
         url: "/images/og.jpg",
         width: 1200,
         height: 630,
-        alt: "An acacia tree silhouetted against an African sunset",
+        alt: "A private jet over snow-capped peaks and glacial lakes, captioned Unforgettable Travel Moments by The African Wanderlusts",
       },
     ],
   },
