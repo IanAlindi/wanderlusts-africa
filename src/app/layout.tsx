@@ -6,6 +6,7 @@ import Cursor from "@/components/Cursor";
 import Grain from "@/components/Grain";
 import ScrollProgress from "@/components/ScrollProgress";
 import SmoothScroll from "@/components/SmoothScroll";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -29,10 +30,25 @@ const anticDidone = Antic_Didone({
   display: "swap",
 });
 
+const TITLE = "The African Wanderlusts — Unforgettable Travel Moments";
+const DESCRIPTION =
+  "Personalised journeys, thoughtfully designed for travellers who want depth, beauty and meaning.";
+
 export const metadata: Metadata = {
-  title: "The African Wanderlusts — Unforgettable Travel Moments",
-  description:
-    "Personalised journeys, thoughtfully designed for travellers who want depth, beauty and meaning.",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "The African Wanderlusts",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/",
+    locale: "en_GB",
+  },
 };
 
 export default function RootLayout({
