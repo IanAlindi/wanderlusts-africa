@@ -118,7 +118,6 @@ export default function BookPage() {
               >
                 info@theafricanwanderlusts.com
               </a>
-              <p className="text-sm text-[#1a1a1a]/50">+123 456 789 000</p>
             </div>
 
             <div className="my-10 border-t border-[#1a1a1a]/10" />
