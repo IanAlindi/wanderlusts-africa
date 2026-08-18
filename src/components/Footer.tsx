@@ -67,7 +67,6 @@ export default function Footer() {
             >
               info@theafricanwanderlusts.com
             </a>
-            <p className="text-sm text-[#1a1a1a]/75">+ 123 456 789 000</p>
 
             <h3 className="mt-6 mb-2 text-[11px] font-medium uppercase tracking-[0.35em] text-[#8c734b]">
               Socials
