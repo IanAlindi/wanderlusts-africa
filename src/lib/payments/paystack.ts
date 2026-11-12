@@ -109,11 +109,12 @@ export function readMetadata(metadata: unknown): Record<string, unknown> {
 /**
  * Finds a successful transaction for a payment link without a database:
  * look up the customer by email, list their successful transactions, and
- * match metadata.link_id. Returns null when nothing has been paid yet.
+ * return the first one `matches` accepts (the caller checks metadata.link_id,
+ * the metadata signature and the amount). Returns null when nothing matches.
  */
 export async function findPaidTransaction(
   email: string,
-  linkId: string
+  matches: (transaction: PaystackTransaction) => boolean
 ): Promise<PaystackTransaction | null> {
   let customerId: number;
   try {
@@ -131,7 +132,7 @@ export async function findPaidTransaction(
     const list = await paystack<PaystackTransaction[]>(
       `/transaction?customer=${customerId}&status=success&perPage=100&page=${page}`
     );
-    const match = list.data.find((t) => readMetadata(t.metadata).link_id === linkId);
+    const match = list.data.find(matches);
     if (match) return match;
     const pageCount = list.meta?.pageCount ?? 1;
     if (page >= pageCount || list.data.length === 0) break;

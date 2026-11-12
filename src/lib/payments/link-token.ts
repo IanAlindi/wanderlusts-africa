@@ -111,7 +111,19 @@ export type DecodeResult =
   | { ok: true; link: PaymentLink }
   | { ok: false; reason: "invalid" | "expired" };
 
-export function decodePaymentLink(token: string): DecodeResult {
+export function isLinkExpired(link: PaymentLink): boolean {
+  return Date.now() / 1000 > link.expiresAt;
+}
+
+/**
+ * Decrypts and checks a link token. Expired links are reported as expired
+ * unless `allowExpired` is set (used to show "payment received" on a link that
+ * was paid before it expired); callers that allow them must check isLinkExpired.
+ */
+export function decodePaymentLink(
+  token: string,
+  { allowExpired = false }: { allowExpired?: boolean } = {}
+): DecodeResult {
   if (typeof token !== "string" || token.length < 40 || token.length > 4000) {
     return { ok: false, reason: "invalid" };
   }
@@ -159,7 +171,7 @@ export function decodePaymentLink(token: string): DecodeResult {
     return { ok: false, reason: "invalid" };
   }
 
-  if (Date.now() / 1000 > compact.x) return { ok: false, reason: "expired" };
+  if (!allowExpired && Date.now() / 1000 > compact.x) return { ok: false, reason: "expired" };
 
   return {
     ok: true,
