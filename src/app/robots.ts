@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: "/api/",
+      // Private payment links and the Payments Studio are never for search engines.
+      disallow: ["/api/", "/pay/", "/studio"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
