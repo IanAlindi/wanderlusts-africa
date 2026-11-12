@@ -70,16 +70,16 @@ ok("It is a TEST key (sk_test_...).");
 
 console.log("\nAuthentication");
 const balance = await paystack("/balance");
-if (!balance.ok) {
+if (balance.ok) {
+  ok("Paystack accepted the key.");
+  const balanceCurrencies = (balance.json.data ?? []).map((b) => b.currency).filter(Boolean);
+  if (balanceCurrencies.length) info(`Balance currencies on the account: ${balanceCurrencies.join(", ")}`);
+} else {
   bad(`Paystack rejected the key (HTTP ${balance.httpStatus}: ${balance.json?.message ?? "no message"}).`);
-  process.exit(1);
 }
-ok("Paystack accepted the key.");
-const balanceCurrencies = (balance.json.data ?? []).map((b) => b.currency).filter(Boolean);
-if (balanceCurrencies.length) info(`Balance currencies on the account: ${balanceCurrencies.join(", ")}`);
 
 console.log("\nCurrencies (initializing a tiny test transaction in each)");
-for (const probe of CURRENCY_PROBES) {
+for (const probe of balance.ok ? CURRENCY_PROBES : []) {
   const reference = `WA-CHECK-${probe.currency}-${randomBytes(4).toString("hex")}`;
   const res = await paystack("/transaction/initialize", {
     method: "POST",
@@ -124,4 +124,5 @@ for (const name of ["EMAIL_HOST", "EMAIL_PORT", "EMAIL_USER", "EMAIL_PASSWORD", 
 }
 
 console.log(failures ? `\n${failures} check(s) failed.\n` : "\nAll checks passed.\n");
-process.exit(failures ? 1 : 0);
+// Setting exitCode (rather than calling process.exit after fetch) avoids a libuv assertion on Windows.
+process.exitCode = failures ? 1 : 0;
