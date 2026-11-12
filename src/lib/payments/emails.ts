@@ -1,0 +1,281 @@
+import {
+  BRONZE,
+  escapeHtml,
+  getTransporter,
+  HAIRLINE,
+  INK,
+  PAPER,
+  SAND,
+  SANS,
+  SERIF,
+} from "@/lib/mailer";
+import { CONTACT_EMAIL, isTestMode, PAYMENT_TYPES, PAYMENTS_FROM_NAME, type Currency, type PaymentType } from "./config";
+import type { PaymentLink } from "./link-token";
+import { formatDate, formatMoney } from "./money";
+
+type Row = [label: string, value: string];
+
+function brandedEmail({
+  preheader,
+  eyebrow,
+  title,
+  subtitle,
+  paragraphs,
+  rows,
+  cta,
+  aside,
+  footer,
+}: {
+  preheader: string;
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  paragraphs: string[];
+  rows: Row[];
+  cta?: { label: string; href: string };
+  aside?: string;
+  footer: string;
+}): string {
+  const rowsHtml = rows
+    .filter(([, value]) => value.trim().length > 0)
+    .map(
+      ([label, value]) => `
+        <tr>
+          <td style="padding:14px 28px 14px 0;border-top:1px solid ${HAIRLINE};font-family:${SANS};font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:${BRONZE};white-space:nowrap;vertical-align:top;width:38%;">${escapeHtml(label)}</td>
+          <td style="padding:14px 0;border-top:1px solid ${HAIRLINE};font-family:${SERIF};font-size:16px;line-height:1.5;color:${INK};vertical-align:top;">${escapeHtml(value).replace(/\n/g, "<br/>")}</td>
+        </tr>`
+    )
+    .join("");
+
+  const paragraphsHtml = paragraphs
+    .map(
+      (p) =>
+        `<p style="margin:0 0 16px;font-family:${SERIF};font-size:17px;line-height:1.7;color:${INK};">${p}</p>`
+    )
+    .join("");
+
+  const ctaHtml = cta
+    ? `
+      <tr>
+        <td style="padding:6px 44px 36px;">
+          <a href="${escapeHtml(cta.href)}" style="display:inline-block;background:${INK};color:${PAPER};font-family:${SANS};font-size:11px;font-weight:600;letter-spacing:0.25em;text-transform:uppercase;text-decoration:none;padding:18px 34px;">${escapeHtml(cta.label)} &rarr;</a>
+        </td>
+      </tr>`
+    : "";
+
+  const asideHtml = aside
+    ? `
+      <tr>
+        <td style="padding:0 44px 36px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${SAND};border-radius:2px;">
+            <tr>
+              <td style="padding:20px 24px;font-family:${SANS};font-size:13px;line-height:1.6;color:${INK};">${aside}</td>
+            </tr>
+          </table>
+        </td>
+      </tr>`
+    : "";
+
+  return `<!doctype html>
+<html>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
+<body style="margin:0;padding:0;background:${PAPER};">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${PAPER};padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;width:100%;background:#ffffff;border:1px solid ${HAIRLINE};">
+          <tr>
+            <td style="background:${INK};padding:40px 44px;">
+              <div style="font-family:${SANS};font-size:10px;letter-spacing:0.34em;text-transform:uppercase;color:${BRONZE};">${escapeHtml(eyebrow)}</div>
+              <div style="font-family:${SERIF};font-size:30px;line-height:1.25;color:${PAPER};padding-top:16px;">${escapeHtml(title)}</div>
+              ${subtitle ? `<div style="font-family:${SERIF};font-size:17px;font-style:italic;color:rgba(250,248,244,0.55);padding-top:8px;">${escapeHtml(subtitle)}</div>` : ""}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:34px 44px 10px;">${paragraphsHtml}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 44px 30px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rowsHtml}</table>
+            </td>
+          </tr>
+          ${ctaHtml}
+          ${asideHtml}
+          <tr>
+            <td style="background:${PAPER};border-top:1px solid ${HAIRLINE};padding:24px 44px;font-family:${SANS};font-size:11px;line-height:1.7;color:rgba(26,26,26,0.45);">${footer}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+function plainText(title: string, paragraphs: string[], rows: Row[], extra: string[] = []): string {
+  const strip = (s: string) =>
+    s
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&");
+  return [
+    title,
+    "",
+    ...paragraphs.map(strip),
+    "",
+    ...rows.filter(([, v]) => v.trim()).map(([l, v]) => `${l}: ${v}`),
+    ...(extra.length ? ["", ...extra] : []),
+  ].join("\n");
+}
+
+function from() {
+  return `"${PAYMENTS_FROM_NAME}" <${process.env.EMAIL_USER}>`;
+}
+
+function testPrefix() {
+  return isTestMode() ? "[TEST] " : "";
+}
+
+const FOOTER = `The African Wanderlusts &nbsp;·&nbsp; <a href="mailto:${CONTACT_EMAIL}" style="color:${BRONZE};text-decoration:none;">${CONTACT_EMAIL}</a>`;
+
+/** 1. The private payment link, sent to the client from the Studio. */
+export async function sendPaymentLinkEmail(link: PaymentLink, url: string) {
+  const type = PAYMENT_TYPES[link.type].label;
+  const amount = formatMoney(link.amount, link.currency);
+  const due = formatDate(link.dueDate);
+
+  const paragraphs = [
+    `Dear ${escapeHtml(link.clientName)},`,
+    `Thank you for travelling with us. Your ${escapeHtml(type.toLowerCase())} for <em>${escapeHtml(link.journey)}</em> is now ready to be settled through our secure payment page.`,
+    ...(link.note ? [escapeHtml(link.note).replace(/\n/g, "<br/>")] : []),
+  ];
+  const rows: Row[] = [
+    ["Journey", link.journey],
+    ["Payment", type],
+    ["Amount", amount],
+    ["Due by", due],
+    ["Booking reference", link.bookingRef],
+  ];
+
+  await getTransporter().sendMail({
+    from: from(),
+    to: link.clientEmail,
+    replyTo: process.env.EMAIL_TO || CONTACT_EMAIL,
+    subject: `${testPrefix()}Your ${type.toLowerCase()} for ${link.journey}`,
+    html: brandedEmail({
+      preheader: `${type} of ${amount} due by ${due}`,
+      eyebrow: "The African Wanderlusts",
+      title: `Your ${type.toLowerCase()}`,
+      subtitle: link.journey,
+      paragraphs,
+      rows,
+      cta: { label: "Pay securely", href: url },
+      aside: `Payments are processed securely by Paystack. If you have any questions, simply reply to this email.`,
+      footer: FOOTER,
+    }),
+    text: plainText(`Your ${type.toLowerCase()} — ${link.journey}`, paragraphs, rows, [
+      `Pay securely: ${url}`,
+      "Payments are processed securely by Paystack.",
+    ]),
+  });
+}
+
+export type ConfirmedPayment = {
+  reference: string;
+  amount: number;
+  currency: Currency;
+  paidAt: string | null;
+  channel: string | null;
+  clientEmail: string;
+  clientName: string;
+  journey: string;
+  type: PaymentType;
+  bookingRef: string;
+};
+
+function paidOn(paidAt: string | null) {
+  const date = paidAt ? new Date(paidAt) : new Date();
+  return date.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Nairobi" });
+}
+
+/** 2. Receipt to the client after a confirmed payment. */
+export async function sendPaymentReceipt(p: ConfirmedPayment) {
+  const type = PAYMENT_TYPES[p.type].label;
+  const amount = formatMoney(p.amount, p.currency);
+
+  const paragraphs = [
+    `Dear ${escapeHtml(p.clientName)},`,
+    `Thank you — we have received your ${escapeHtml(type.toLowerCase())} for <em>${escapeHtml(p.journey)}</em>. Please keep this email as your receipt.`,
+  ];
+  const rows: Row[] = [
+    ["Journey", p.journey],
+    ["Payment", type],
+    ["Amount paid", amount],
+    ["Paid on", `${paidOn(p.paidAt)} (Nairobi)`],
+    ["Booking reference", p.bookingRef],
+    ["Payment reference", p.reference],
+  ];
+
+  await getTransporter().sendMail({
+    from: from(),
+    to: p.clientEmail,
+    replyTo: process.env.EMAIL_TO || CONTACT_EMAIL,
+    subject: `${testPrefix()}Payment received — ${p.journey}`,
+    html: brandedEmail({
+      preheader: `${amount} received with thanks`,
+      eyebrow: "Payment receipt",
+      title: "Payment received",
+      subtitle: p.journey,
+      paragraphs,
+      rows,
+      aside: `Your planner will be in touch with the next steps for your journey. If anything here looks wrong, reply to this email.`,
+      footer: FOOTER,
+    }),
+    text: plainText(`Payment received — ${p.journey}`, paragraphs, rows),
+  });
+}
+
+/** 3. Internal notification to EMAIL_TO. */
+export async function sendPaymentNotification(p: ConfirmedPayment) {
+  const type = PAYMENT_TYPES[p.type].label;
+  const amount = formatMoney(p.amount, p.currency);
+
+  const paragraphs = [
+    `A ${escapeHtml(type.toLowerCase())} has been paid through a private payment link and confirmed with Paystack.`,
+  ];
+  const rows: Row[] = [
+    ["Client", p.clientName],
+    ["Client email", p.clientEmail],
+    ["Journey", p.journey],
+    ["Payment", type],
+    ["Amount", amount],
+    ["Paid on", `${paidOn(p.paidAt)} (Nairobi)`],
+    ["Channel", p.channel ?? ""],
+    ["Booking reference", p.bookingRef],
+    ["Paystack reference", p.reference],
+  ];
+
+  await getTransporter().sendMail({
+    from: from(),
+    to: process.env.EMAIL_TO,
+    replyTo: p.clientEmail,
+    subject: `${testPrefix()}Payment received — ${p.bookingRef} ${type} — ${amount}`,
+    html: brandedEmail({
+      preheader: `${p.clientName} paid ${amount}`,
+      eyebrow: isTestMode() ? "Payment received · Test mode" : "Payment received",
+      title: `${type} paid`,
+      subtitle: `from ${p.clientName}`,
+      paragraphs,
+      rows,
+      aside: isTestMode()
+        ? "This was a Paystack TEST payment. No real money moved."
+        : undefined,
+      footer: "Sent from theafricanwanderlusts.com &nbsp;·&nbsp; Held in confidence",
+    }),
+    text: plainText(`${type} paid — ${p.clientName}`, paragraphs, rows),
+  });
+}

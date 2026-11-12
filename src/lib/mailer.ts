@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 
 let transporter: nodemailer.Transporter | null = null;
 
-function getTransporter() {
+export function getTransporter() {
   if (!transporter) {
     transporter = nodemailer.createTransport({
       host: process.env.EMAIL_HOST,
@@ -19,14 +19,14 @@ function getTransporter() {
 
 export type EnquiryField = { label: string; value: string };
 
-const INK = "#1a1a1a";
-const BRONZE = "#8c734b";
-const PAPER = "#faf8f4";
-const SAND = "#f2ece1";
-const HAIRLINE = "#e5ded1";
+export const INK = "#1a1a1a";
+export const BRONZE = "#8c734b";
+export const PAPER = "#faf8f4";
+export const SAND = "#f2ece1";
+export const HAIRLINE = "#e5ded1";
 
-const SERIF = "Georgia, 'Times New Roman', Times, serif";
-const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+export const SERIF = "Georgia, 'Times New Roman', Times, serif";
+export const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 /** Values longer than this get their own full-width block. */
 const LONG_VALUE = 70;
@@ -175,7 +175,7 @@ export async function sendEnquiryEmail({
   });
 }
 
-function escapeHtml(s: string) {
+export function escapeHtml(s: string) {
   return s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
