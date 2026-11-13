@@ -2,21 +2,27 @@
 
 import { useActionState, useRef, useState } from "react";
 import {
+  checkLink,
   createLink,
   emailLink,
+  resendReceipt,
   signIn,
+  type CheckLinkState,
   type CreateLinkState,
   type EmailLinkState,
   type LinkPreview,
+  type ResendReceiptState,
   type SignInState,
 } from "@/app/studio/payments/actions";
 import type { Currency } from "@/lib/payments/config";
 import type { LinkFieldErrors, LinkFormValues } from "@/lib/payments/link-form";
 import { formatMoney, toSubunits } from "@/lib/payments/money";
+import { area, card, errorText, field, label, primaryButton, secondaryButton } from "./styles";
 
 // Local check so the server-only config module stays out of the browser bundle.
 const isCurrency = (value: string): value is Currency => value === "USD" || value === "KES";
-import { area, card, errorText, field, label, primaryButton, secondaryButton } from "./styles";
+
+/* ─────────────────────────────── Sign in ─────────────────────────────── */
 
 export function PasscodeForm() {
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, {});
@@ -57,6 +63,8 @@ export function PasscodeForm() {
   );
 }
 
+/* ───────────────────────────── Create a link ───────────────────────────── */
+
 const INITIAL_LINK_STATE: CreateLinkState = { status: "idle" };
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -72,6 +80,13 @@ function errorProps(name: keyof LinkFormValues, errors: LinkFieldErrors) {
   return errors[name]
     ? { "aria-invalid": true as const, "aria-describedby": `studio-${name}-error` }
     : {};
+}
+
+/** Major units as typed text, e.g. 1500000 subunits → "15000", 475050 → "4750.50". */
+function toAmountText(subunits: number): string {
+  const whole = Math.floor(subunits / 100);
+  const cents = subunits % 100;
+  return cents ? `${whole}.${String(cents).padStart(2, "0")}` : String(whole);
 }
 
 /** Live "Client pays" line under the amount, so a typo like an extra zero stands out. */
@@ -91,12 +106,83 @@ function AmountPreview({ amount, currency }: { amount: string; currency: string 
   );
 }
 
+/** Works out a deposit (or any share) from the trip total and fills in the amount. */
+function DepositCalculator({ currency, onUse }: { currency: string; onUse: (amount: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [total, setTotal] = useState("");
+  const [percent, setPercent] = useState("30");
+
+  const totalSubunits = isCurrency(currency) ? toSubunits(total, currency) : null;
+  const pct = Number(percent);
+  const share =
+    totalSubunits !== null && pct > 0 && pct <= 100 ? Math.round((totalSubunits * pct) / 100) : null;
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="justify-self-start text-[12px] font-semibold uppercase tracking-[0.2em] text-[#8c734b] underline-offset-4 hover:underline sm:col-span-2"
+      >
+        Work out from the trip total
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4 border border-dashed border-[#8c734b]/40 bg-[#f2ece1]/50 p-5 sm:col-span-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_140px]">
+        <div>
+          <label className={label} htmlFor="studio-trip-total">
+            Trip total ({isCurrency(currency) ? currency : "—"})
+          </label>
+          <input id="studio-trip-total" type="text" inputMode="decimal" placeholder="48,000" value={total}
+            onChange={(e) => setTotal(e.currentTarget.value)} className={field} />
+        </div>
+        <div>
+          <label className={label} htmlFor="studio-trip-percent">Percent</label>
+          <input id="studio-trip-percent" type="number" min={1} max={100} value={percent}
+            onChange={(e) => setPercent(e.currentTarget.value)} className={field} />
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <p className="text-[14px] text-[#1a1a1a]/70">
+          {share !== null && isCurrency(currency) ? (
+            <>
+              {pct}% = <strong className="font-serif text-[18px] text-[#1a1a1a]">{formatMoney(share, currency)}</strong>
+              {pct < 100 && totalSubunits !== null && (
+                <span className="text-[#1a1a1a]/50"> · leaves {formatMoney(totalSubunits - share, currency)} to pay later</span>
+              )}
+            </>
+          ) : (
+            "Enter the trip total and a percentage."
+          )}
+        </p>
+        <button type="button" disabled={share === null} onClick={() => share !== null && onUse(toAmountText(share))}
+          className={secondaryButton}>
+          Use this amount
+        </button>
+        <button type="button" onClick={() => setOpen(false)}
+          className="text-[12px] text-[#1a1a1a]/50 underline-offset-4 hover:underline">
+          Close
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function PaymentLinkStudio() {
   const [state, action, pending] = useActionState(createLink, INITIAL_LINK_STATE);
   const values: Partial<LinkFormValues> = state.status === "idle" ? {} : state.values;
   const errors: LinkFieldErrors = state.status === "error" ? state.errors : {};
   const [amountText, setAmountText] = useState("");
   const [currencyText, setCurrencyText] = useState("USD");
+  const amountInput = useRef<HTMLInputElement>(null);
+
+  const applyCalculatedAmount = (amount: string) => {
+    if (amountInput.current) amountInput.current.value = amount;
+    setAmountText(amount);
+  };
 
   return (
     <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1fr)_460px]">
@@ -141,6 +227,8 @@ export function PaymentLinkStudio() {
               <option value="deposit">Deposit</option>
               <option value="balance">Balance</option>
               <option value="full">Full payment</option>
+              <option value="instalment">Instalment</option>
+              <option value="additional">Additional payment</option>
             </select>
             <FieldError id="studio-type-error" message={errors.type} />
           </div>
@@ -154,7 +242,7 @@ export function PaymentLinkStudio() {
           <div>
             <label className={label} htmlFor="studio-amount">Amount</label>
             <input id="studio-amount" name="amount" type="text" inputMode="decimal" required placeholder="4,750"
-              defaultValue={values.amount} onChange={(e) => setAmountText(e.currentTarget.value)}
+              ref={amountInput} defaultValue={values.amount} onChange={(e) => setAmountText(e.currentTarget.value)}
               className={field} {...errorProps("amount", errors)} />
             <FieldError id="studio-amount-error" message={errors.amount} />
           </div>
@@ -169,6 +257,7 @@ export function PaymentLinkStudio() {
             <FieldError id="studio-currency-error" message={errors.currency} />
           </div>
           <AmountPreview amount={amountText} currency={currencyText} />
+          <DepositCalculator currency={currencyText} onUse={applyCalculatedAmount} />
           <div>
             <label className={label} htmlFor="studio-dueDate">Due date</label>
             <input id="studio-dueDate" name="dueDate" type="date" required
@@ -198,20 +287,47 @@ export function PaymentLinkStudio() {
       </form>
 
       {state.status === "created" ? (
-        <CreatedLink key={state.token} url={state.url} token={state.token} preview={state.preview} />
+        <LinkCard key={state.token} heading="Link ready" url={state.url} token={state.token} preview={state.preview} />
       ) : (
         <aside className="border border-dashed border-[#1a1a1a]/15 p-8 text-sm leading-relaxed text-[#1a1a1a]/50 lg:p-10">
           The private link appears here once it&apos;s created. Links work until 30 days after
-          their due date, and the amount inside a link can&apos;t be changed.
+          their due date, and the amount inside a link can&apos;t be changed. A copy of every
+          link email also goes to your team inbox.
         </aside>
       )}
     </div>
   );
 }
 
+/* ─────────────────────── Link card (create + check) ─────────────────────── */
+
 const INITIAL_EMAIL_STATE: EmailLinkState = { status: "idle" };
 
-function CreatedLink({ url, token, preview }: { url: string; token: string; preview: LinkPreview }) {
+function whatsAppHref(preview: LinkPreview, url: string, reminder: boolean): string {
+  const what = `${preview.payment.toLowerCase()} of ${preview.amount} for ${preview.journey}`;
+  const message = reminder
+    ? `Dear ${preview.clientName}, a gentle reminder that your ${what} is due by ${preview.dueDate}. You can view and pay securely here: ${url}`
+    : `Dear ${preview.clientName}, your ${what} is ready. You can view and pay securely here: ${url}`;
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}
+
+function LinkCard({
+  heading,
+  url,
+  token,
+  preview,
+  reminder = false,
+  status,
+}: {
+  heading: string;
+  url: string;
+  token: string;
+  preview: LinkPreview;
+  /** Send and share as a reminder rather than the first request. */
+  reminder?: boolean;
+  /** Paid/expired line shown on the "Check a link" view. */
+  status?: React.ReactNode;
+}) {
   const [copied, setCopied] = useState(false);
   const linkInput = useRef<HTMLInputElement>(null);
   const [emailState, emailAction, emailing] = useActionState(emailLink, INITIAL_EMAIL_STATE);
@@ -238,10 +354,11 @@ function CreatedLink({ url, token, preview }: { url: string; token: string; prev
   return (
     <section aria-live="polite" className={`${card} flex min-w-0 flex-col gap-7`}>
       <div className="flex flex-col gap-2">
-        <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-[#8c734b]">Link ready</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-[#8c734b]">{heading}</p>
         <h2 className="font-serif text-3xl tracking-tight text-[#1a1a1a] [overflow-wrap:anywhere]">
           {preview.payment} · {preview.amount}
         </h2>
+        {status}
       </div>
 
       <dl className="flex flex-col">
@@ -254,13 +371,16 @@ function CreatedLink({ url, token, preview }: { url: string; token: string; prev
       </dl>
 
       <div>
-        <label className={label} htmlFor="studio-link">Private link</label>
-        <input id="studio-link" ref={linkInput} readOnly value={url} onFocus={(e) => e.currentTarget.select()}
+        <label className={label} htmlFor={`link-${token.slice(0, 8)}`}>Private link</label>
+        <input id={`link-${token.slice(0, 8)}`} ref={linkInput} readOnly value={url} onFocus={(e) => e.currentTarget.select()}
           className={`${field} font-mono text-[12px]`} />
         <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" onClick={copy} className={secondaryButton}>
             {copied ? "Copied" : "Copy link"}
           </button>
+          <a href={whatsAppHref(preview, url, reminder)} target="_blank" rel="noreferrer" className={secondaryButton}>
+            WhatsApp
+          </a>
           <a href={url} target="_blank" rel="noreferrer" className={secondaryButton}>
             Open
           </a>
@@ -269,13 +389,20 @@ function CreatedLink({ url, token, preview }: { url: string; token: string; prev
 
       <form action={emailAction} className="flex flex-col gap-3 border-t border-[#1a1a1a]/8 pt-6">
         <input type="hidden" name="token" value={token} />
+        <input type="hidden" name="kind" value={reminder ? "reminder" : "send"} />
         <button type="submit" disabled={emailing || emailState.status === "sent"} className={primaryButton}>
-          {emailing ? "Sending…" : emailState.status === "sent" ? "Email sent" : "Email link to client"}
+          {emailing
+            ? "Sending…"
+            : emailState.status === "sent"
+              ? reminder ? "Reminder sent" : "Email sent"
+              : reminder ? "Email a reminder" : "Email link to client"}
         </button>
         {emailState.status === "sent" ? (
-          <p className="text-[13px] text-[#1a1a1a]/60">Sent to {emailState.to}.</p>
+          <p className="text-[13px] text-[#1a1a1a]/60">Sent to {emailState.to}, with a copy to your team inbox.</p>
         ) : (
-          <p className="text-[13px] text-[#1a1a1a]/50">Sends the branded payment email to {preview.clientEmail}.</p>
+          <p className="text-[13px] text-[#1a1a1a]/50">
+            Sends the branded {reminder ? "reminder" : "payment"} email to {preview.clientEmail}.
+          </p>
         )}
         {emailState.status === "error" && (
           <p role="alert" className={errorText}>
@@ -284,5 +411,102 @@ function CreatedLink({ url, token, preview }: { url: string; token: string; prev
         )}
       </form>
     </section>
+  );
+}
+
+/* ───────────────────────────── Check a link ───────────────────────────── */
+
+const INITIAL_CHECK_STATE: CheckLinkState = { status: "idle" };
+
+export function CheckLinkPanel() {
+  const [state, action, pending] = useActionState(checkLink, INITIAL_CHECK_STATE);
+
+  return (
+    <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1fr)_460px]">
+      <form action={action} className={`${card} flex flex-col gap-6`}>
+        <div className="flex flex-col gap-2">
+          <h2 className="font-serif text-2xl tracking-tight text-[#1a1a1a]">Check a link you&apos;ve sent</h2>
+          <p className="text-sm leading-relaxed text-[#1a1a1a]/55">
+            Paste a payment link to see its details and whether it has been paid. From there you can
+            send a reminder by email or WhatsApp.
+          </p>
+        </div>
+        <div>
+          <label className={label} htmlFor="check-link">Payment link</label>
+          <textarea id="check-link" name="link" rows={3} required spellCheck={false}
+            placeholder="https://theafricanwanderlusts.com/pay/…" className={`${area} font-mono text-[12px]`} />
+        </div>
+        {state.status === "error" && (
+          <p role="alert" className={errorText}>
+            {state.message}
+          </p>
+        )}
+        <div>
+          <button type="submit" disabled={pending} className={primaryButton}>
+            {pending ? "Checking…" : "Check link"}
+          </button>
+        </div>
+      </form>
+
+      {state.status === "found" ? (
+        state.paid || state.expired ? (
+          <section aria-live="polite" className={`${card} flex min-w-0 flex-col gap-4`}>
+            <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-[#8c734b]">
+              {state.paid ? "Paid" : "Link expired"}
+            </p>
+            <h2 className="font-serif text-3xl tracking-tight text-[#1a1a1a] [overflow-wrap:anywhere]">
+              {state.preview.payment} · {state.preview.amount}
+            </h2>
+            <p className="text-[15px] leading-relaxed text-[#1a1a1a]/70 [overflow-wrap:anywhere]">
+              {state.paid
+                ? `${state.preview.clientName} paid ${state.paid.amount} on ${state.paid.paidOn}. Paystack reference ${state.paid.reference}.`
+                : `This link closed 30 days after its due date (${state.preview.dueDate}) and wasn't paid. Create a new link if the payment is still due.`}
+            </p>
+            <p className="text-[13px] text-[#1a1a1a]/50">
+              {state.preview.journey} · {state.preview.bookingRef} · {state.preview.clientEmail}
+            </p>
+          </section>
+        ) : (
+          <LinkCard
+            key={state.token}
+            heading={state.paidUnknown ? "Not yet confirmed as paid" : "Not paid yet"}
+            url={state.url}
+            token={state.token}
+            preview={state.preview}
+            reminder
+            status={
+              state.paidUnknown ? (
+                <p className="text-[13px] text-[#9b3b2f]">Paystack couldn&apos;t be reached to confirm, so check again before chasing.</p>
+              ) : (
+                <p className="text-[13px] text-[#1a1a1a]/55">Due by {state.preview.dueDate}.</p>
+              )
+            }
+          />
+        )
+      ) : (
+        <aside className="border border-dashed border-[#1a1a1a]/15 p-8 text-sm leading-relaxed text-[#1a1a1a]/50 lg:p-10">
+          The link&apos;s details and payment status appear here. Reminders are never sent for a link
+          that has already been paid.
+        </aside>
+      )}
+    </div>
+  );
+}
+
+/* ──────────────────────────── Resend receipt ──────────────────────────── */
+
+const INITIAL_RESEND_STATE: ResendReceiptState = { status: "idle" };
+
+export function ResendReceiptButton({ reference }: { reference: string }) {
+  const [state, action, pending] = useActionState(resendReceipt, INITIAL_RESEND_STATE);
+  return (
+    <form action={action} className="flex flex-col items-start gap-1">
+      <input type="hidden" name="reference" value={reference} />
+      <button type="submit" disabled={pending || state.status === "sent"}
+        className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8c734b] underline-offset-4 hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-70">
+        {pending ? "Sending…" : state.status === "sent" ? "Receipt sent" : "Resend receipt"}
+      </button>
+      {state.status === "error" && <span role="alert" className="text-[12px] text-[#9b3b2f]">{state.message}</span>}
+    </form>
   );
 }

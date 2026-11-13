@@ -23,6 +23,8 @@ export const PAYMENT_TYPES = {
   deposit: { label: "Deposit", code: "DEP" },
   balance: { label: "Balance", code: "BAL" },
   full: { label: "Full payment", code: "FULL" },
+  instalment: { label: "Instalment", code: "INS" },
+  additional: { label: "Additional payment", code: "ADD" },
 } as const;
 export type PaymentType = keyof typeof PAYMENT_TYPES;
 

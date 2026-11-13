@@ -11,9 +11,10 @@ Paystack public key, database or SDK: just `fetch` against `https://api.paystack
 ## How it works
 
 1. **Studio** (`/studio/payments`, behind `STUDIO_PASSCODE`). Fill in the client, journey,
-   payment type, amount, currency, due date, booking reference and an optional note. The server
-   seals all of it into an AES-256-GCM token (key derived from `PAYMENT_LINK_SECRET`) and
-   returns `/pay/<token>`. Copy the link, or email it to the client from the Studio.
+   payment type (Deposit, Balance, Full payment, Instalment or Additional payment), amount,
+   currency, due date, booking reference and an optional note. The server seals all of it into
+   an AES-256-GCM token (key derived from `PAYMENT_LINK_SECRET`) and returns `/pay/<token>`.
+   Copy the link, share it on WhatsApp, or email it to the client from the Studio.
 2. **Pay page** (`/pay/<token>`). The client sees the details and **Pay securely**. Nobody can
    read or change the amount in the link without `PAYMENT_LINK_SECRET`. Links stop working 30
    days after their due date.
@@ -43,6 +44,32 @@ metadata. A transaction therefore only counts as a payment for one of our links 
 3. look for one whose signed metadata matches this link.
 
 **Logs** contain booking and Paystack references only, never names, emails or card details.
+
+### The Studio's three tabs
+
+- **Create link.** The form above, plus:
+  - a live "Client pays: …" line under the amount;
+  - a calculator that works out a deposit (or any percentage) from the trip total;
+  - **Copy**, **WhatsApp** and **Email link to client** buttons on the new link.
+
+  Every link email is also sent (Bcc) to `EMAIL_TO`, so the team inbox keeps a record of each
+  link sent and when.
+- **Payments.** Every payment made through a payment link, newest first, read live from
+  Paystack. Only transactions with valid signed metadata are listed.
+  - Search by booking reference, client name or Paystack reference among recent payments, or
+    by client email for that client's whole history. The total received is shown, so searching
+    a booking reference tells you what that booking has paid so far.
+  - Tick "Include unfinished attempts" to also see checkouts that were started but not
+    completed.
+  - **Resend receipt** re-verifies the payment with Paystack and emails the client receipt
+    again.
+- **Check a link.** Paste any link you've sent to see its details and whether it has been paid.
+  If it hasn't, send a **reminder** by email or WhatsApp. Reminders, and link emails generally,
+  are refused when Paystack shows the link as already paid.
+
+**Not possible without a database:**
+- a list of links that were sent but never opened (use the Bcc copies in the team inbox);
+- cancelling one link before it expires.
 
 ### Files
 

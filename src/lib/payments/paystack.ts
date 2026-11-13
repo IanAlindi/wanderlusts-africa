@@ -36,6 +36,8 @@ export type PaystackTransaction = {
   channel?: string | null;
   metadata: unknown;
   customer: { id: number; email: string; customer_code?: string };
+  created_at?: string;
+  createdAt?: string;
 };
 
 async function paystack<T>(
@@ -116,28 +118,47 @@ export async function findPaidTransaction(
   email: string,
   matches: (transaction: PaystackTransaction) => boolean
 ): Promise<PaystackTransaction | null> {
-  let customerId: number;
+  const customerId = await findCustomerId(email);
+  // No customer yet means no payment yet.
+  if (customerId === null) return null;
+
+  for (let page = 1; page <= 5; page++) {
+    const list = await listTransactions({ customer: customerId, status: "success", page });
+    const match = list.transactions.find(matches);
+    if (match) return match;
+    if (page >= list.pageCount || list.transactions.length === 0) break;
+  }
+  return null;
+}
+
+/** Paystack's customer id for an email, or null if Paystack has never seen it. */
+export async function findCustomerId(email: string): Promise<number | null> {
   try {
     const customer = await paystack<{ id: number }>(`/customer/${encodeURIComponent(email)}`);
-    customerId = customer.data.id;
+    return customer.data.id;
   } catch (err) {
-    // No customer yet means no payment yet.
     if (err instanceof PaystackApiError && (err.httpStatus === 404 || err.httpStatus === 400)) {
       return null;
     }
     throw err;
   }
+}
 
-  for (let page = 1; page <= 5; page++) {
-    const list = await paystack<PaystackTransaction[]>(
-      `/transaction?customer=${customerId}&status=success&perPage=100&page=${page}`
-    );
-    const match = list.data.find(matches);
-    if (match) return match;
-    const pageCount = list.meta?.pageCount ?? 1;
-    if (page >= pageCount || list.data.length === 0) break;
-  }
-  return null;
+/** One page of transactions, newest first. */
+export async function listTransactions(params: {
+  page?: number;
+  perPage?: number;
+  status?: "success" | "failed" | "abandoned";
+  customer?: number;
+}): Promise<{ transactions: PaystackTransaction[]; pageCount: number }> {
+  const query = new URLSearchParams({
+    perPage: String(params.perPage ?? 100),
+    page: String(params.page ?? 1),
+  });
+  if (params.status) query.set("status", params.status);
+  if (params.customer) query.set("customer", String(params.customer));
+  const res = await paystack<PaystackTransaction[]>(`/transaction?${query}`);
+  return { transactions: res.data ?? [], pageCount: res.meta?.pageCount ?? 1 };
 }
 
 /** x-paystack-signature is an HMAC-SHA512 (hex) of the raw body, keyed with the secret key. */

@@ -2,8 +2,9 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { assessTransaction, findPaidPayment, REFERENCE_PATTERN } from "@/lib/payments/checkout";
 import { PAYMENT_TYPES, PaymentsConfigError, resolveBaseUrl } from "@/lib/payments/config";
-import { sendPaymentLinkEmail } from "@/lib/payments/emails";
+import { sendPaymentLinkEmail, sendPaymentReceipt, type ConfirmedPayment } from "@/lib/payments/emails";
 import { requirePaymentsEnabled } from "@/lib/payments/guard";
 import {
   readLinkForm,
@@ -11,8 +12,14 @@ import {
   type LinkFieldErrors,
   type LinkFormValues,
 } from "@/lib/payments/link-form";
-import { decodePaymentLink, encodePaymentLink } from "@/lib/payments/link-token";
+import {
+  decodePaymentLink,
+  encodePaymentLink,
+  isLinkExpired,
+  type PaymentLink,
+} from "@/lib/payments/link-token";
 import { formatDate, formatMoney } from "@/lib/payments/money";
+import { PaystackApiError, verifyTransaction } from "@/lib/payments/paystack";
 import {
   isStudioSignedIn,
   newSessionCookie,
@@ -91,51 +98,167 @@ export async function createLink(_prev: CreateLinkState, formData: FormData): Pr
   const url = `${resolveBaseUrl(await headers())}/pay/${token}`;
   console.info(`[payments] link created for booking ${link.bookingRef}`);
 
+  return { status: "created", url, token, values, preview: previewOf(link) };
+}
+
+function previewOf(link: PaymentLink): LinkPreview {
   return {
-    status: "created",
-    url,
-    token,
-    values,
-    preview: {
-      clientName: link.clientName,
-      clientEmail: link.clientEmail,
-      journey: link.journey,
-      payment: PAYMENT_TYPES[link.type].label,
-      amount: formatMoney(link.amount, link.currency),
-      dueDate: formatDate(link.dueDate),
-      bookingRef: link.bookingRef,
-      expires: new Date(link.expiresAt * 1000).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Africa/Nairobi",
-      }),
-    },
+    clientName: link.clientName,
+    clientEmail: link.clientEmail,
+    journey: link.journey,
+    payment: PAYMENT_TYPES[link.type].label,
+    amount: formatMoney(link.amount, link.currency),
+    dueDate: formatDate(link.dueDate),
+    bookingRef: link.bookingRef,
+    expires: new Date(link.expiresAt * 1000).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Africa/Nairobi",
+    }),
   };
+}
+
+function errorCode(err: unknown): string {
+  if (err instanceof PaystackApiError) return `Paystack ${err.httpStatus}`;
+  const code = (err as { code?: unknown })?.code;
+  if (typeof code === "string") return code;
+  return err instanceof Error ? err.name : "unknown";
+}
+
+function paidOnText(paidAt: string | null): string {
+  if (!paidAt) return "";
+  return new Date(paidAt).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Nairobi",
+  });
 }
 
 export type EmailLinkState =
   | { status: "idle" }
-  | { status: "sent"; to: string }
+  | { status: "sent"; to: string; reminder: boolean }
   | { status: "error"; message: string };
 
-/** Emails the link to the address sealed inside the token, never to one sent by the browser. */
+/**
+ * Emails the link (or a reminder) to the address sealed inside the token, never
+ * to one sent by the browser. Refuses when the link has already been paid.
+ */
 export async function emailLink(_prev: EmailLinkState, formData: FormData): Promise<EmailLinkState> {
   requirePaymentsEnabled();
   if (!(await isStudioSignedIn())) return { status: "error", message: SESSION_ENDED };
 
   const token = formData.get("token");
+  const reminder = formData.get("kind") === "reminder";
   const decoded = typeof token === "string" ? decodePaymentLink(token) : null;
-  if (!decoded?.ok) return { status: "error", message: "That link is no longer valid. Create a new one." };
+  if (!decoded?.ok) {
+    return {
+      status: "error",
+      message:
+        decoded?.reason === "expired"
+          ? "That link has expired. Create a new one."
+          : "That link is no longer valid. Create a new one.",
+    };
+  }
+  const link = decoded.link;
+
+  try {
+    const paid = await findPaidPayment(link);
+    if (paid) {
+      return {
+        status: "error",
+        message: `Not sent: this link was already paid on ${paidOnText(paid.paidAt)} (reference ${paid.reference}).`,
+      };
+    }
+  } catch (err) {
+    console.error(`[payments] paid-status check failed for booking ${link.bookingRef} (${errorCode(err)})`);
+    return { status: "error", message: "Couldn't check with Paystack whether this link is paid. Try again shortly." };
+  }
 
   const url = `${resolveBaseUrl(await headers())}/pay/${token}`;
   try {
-    await sendPaymentLinkEmail(decoded.link, url);
+    await sendPaymentLinkEmail(link, url, { reminder });
   } catch (err) {
-    const code = (err as { code?: string })?.code ?? (err instanceof Error ? err.name : "unknown");
-    console.error(`[payments] payment link email failed for booking ${decoded.link.bookingRef} (${code})`);
+    console.error(`[payments] payment link email failed for booking ${link.bookingRef} (${errorCode(err)})`);
     return { status: "error", message: "The email couldn't be sent. Check the email settings and try again." };
   }
-  console.info(`[payments] payment link emailed for booking ${decoded.link.bookingRef}`);
-  return { status: "sent", to: decoded.link.clientEmail };
+  console.info(`[payments] payment ${reminder ? "reminder" : "link"} emailed for booking ${link.bookingRef}`);
+  return { status: "sent", to: link.clientEmail, reminder };
+}
+
+export type CheckLinkState =
+  | { status: "idle" }
+  | {
+      status: "found";
+      token: string;
+      url: string;
+      preview: LinkPreview;
+      expired: boolean;
+      paid: { amount: string; reference: string; paidOn: string } | null;
+      /** Paystack couldn't be reached, so the paid status is unknown. */
+      paidUnknown: boolean;
+    }
+  | { status: "error"; message: string };
+
+/** Looks up a link the team has sent: its details and whether it has been paid. */
+export async function checkLink(_prev: CheckLinkState, formData: FormData): Promise<CheckLinkState> {
+  requirePaymentsEnabled();
+  if (!(await isStudioSignedIn())) return { status: "error", message: SESSION_ENDED };
+
+  const input = String(formData.get("link") ?? "").trim();
+  const token = input.match(/\/pay\/([A-Za-z0-9_-]+)/)?.[1] ?? (/^[A-Za-z0-9_-]+$/.test(input) ? input : "");
+  const decoded = token ? decodePaymentLink(token, { allowExpired: true }) : null;
+  if (!decoded?.ok) {
+    return { status: "error", message: "That isn't a valid payment link. Paste the whole link, starting with https://" };
+  }
+  const link = decoded.link;
+
+  let paid: ConfirmedPayment | null = null;
+  let paidUnknown = false;
+  try {
+    paid = await findPaidPayment(link);
+  } catch (err) {
+    paidUnknown = true;
+    console.error(`[payments] paid-status check failed for booking ${link.bookingRef} (${errorCode(err)})`);
+  }
+
+  return {
+    status: "found",
+    token,
+    url: `${resolveBaseUrl(await headers())}/pay/${token}`,
+    preview: previewOf(link),
+    expired: isLinkExpired(link),
+    paid: paid
+      ? { amount: formatMoney(paid.amount, paid.currency), reference: paid.reference, paidOn: paidOnText(paid.paidAt) }
+      : null,
+    paidUnknown,
+  };
+}
+
+export type ResendReceiptState =
+  | { status: "idle" }
+  | { status: "sent"; to: string }
+  | { status: "error"; message: string };
+
+/** Sends the client receipt again for a confirmed payment, re-verified with Paystack first. */
+export async function resendReceipt(_prev: ResendReceiptState, formData: FormData): Promise<ResendReceiptState> {
+  requirePaymentsEnabled();
+  if (!(await isStudioSignedIn())) return { status: "error", message: SESSION_ENDED };
+
+  const reference = String(formData.get("reference") ?? "");
+  if (!REFERENCE_PATTERN.test(reference)) return { status: "error", message: "That payment reference isn't valid." };
+
+  try {
+    const assessment = assessTransaction(await verifyTransaction(reference));
+    if (assessment.state !== "success") {
+      return { status: "error", message: "Paystack doesn't show this as a completed payment, so no receipt was sent." };
+    }
+    await sendPaymentReceipt(assessment.payment);
+    console.info(`[payments] receipt resent for ${reference}`);
+    return { status: "sent", to: assessment.payment.clientEmail };
+  } catch (err) {
+    console.error(`[payments] receipt resend failed for ${reference} (${errorCode(err)})`);
+    return { status: "error", message: "The receipt couldn't be sent. Try again shortly." };
+  }
 }

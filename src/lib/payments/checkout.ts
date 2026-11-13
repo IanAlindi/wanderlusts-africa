@@ -10,7 +10,13 @@ import {
 } from "./config";
 import type { ConfirmedPayment } from "./emails";
 import type { PaymentLink } from "./link-token";
-import { findPaidTransaction, readMetadata, type PaystackTransaction } from "./paystack";
+import {
+  findCustomerId,
+  findPaidTransaction,
+  listTransactions,
+  readMetadata,
+  type PaystackTransaction,
+} from "./paystack";
 
 /**
  * Turning a payment link into a Paystack transaction, and deciding whether a
@@ -122,88 +128,160 @@ export type Assessment =
   /** Not a genuine payment for our links (or not for this link). Safe to log. */
   | { state: "rejected"; why: string };
 
+/** What our signed metadata says about a transaction. */
+export type SignedDetails = {
+  linkId: string;
+  bookingRef: string;
+  paymentType: PaymentType;
+  journey: string;
+  clientName: string;
+  clientEmail: string;
+  /** The amount we asked for, in subunits. */
+  amount: number;
+  currency: Currency;
+};
+
+/** Reads our metadata and checks its signature; anything else is rejected. */
+export function readSignedDetails(tx: PaystackTransaction): SignedDetails | { rejected: string } {
+  const meta = readMetadata(tx.metadata);
+  if (meta.source !== PAYMENT_LINK_SOURCE) return { rejected: "not a payment-link transaction" };
+
+  const amount = Number(meta.expected_amount);
+  const { link_id, booking_ref, payment_type, journey, client_name, expected_currency, signature } = meta;
+  if (
+    typeof link_id !== "string" ||
+    typeof booking_ref !== "string" ||
+    !isPaymentType(payment_type) ||
+    typeof journey !== "string" ||
+    typeof client_name !== "string" ||
+    !isCurrency(expected_currency) ||
+    typeof signature !== "string" ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0
+  ) {
+    return { rejected: "metadata incomplete" };
+  }
+
+  const details: SignedDetails = {
+    linkId: link_id,
+    bookingRef: booking_ref,
+    paymentType: payment_type,
+    journey,
+    clientName: client_name,
+    clientEmail: tx.customer?.email ?? "",
+    amount,
+    currency: expected_currency,
+  };
+  if (!sameString(signature, sign({ reference: tx.reference, ...details }))) {
+    return { rejected: "metadata signature mismatch" };
+  }
+  return details;
+}
+
 /**
  * Decides what a Paystack transaction means for us. Pass `link` to also
  * require that it belongs to that specific link.
  */
 export function assessTransaction(tx: PaystackTransaction, link?: PaymentLink): Assessment {
-  const meta = readMetadata(tx.metadata);
-  if (meta.source !== PAYMENT_LINK_SOURCE) return { state: "rejected", why: "not a payment-link transaction" };
-
-  const amount = Number(meta.expected_amount);
-  const fields = {
-    linkId: meta.link_id,
-    bookingRef: meta.booking_ref,
-    paymentType: meta.payment_type,
-    journey: meta.journey,
-    clientName: meta.client_name,
-    currency: meta.expected_currency,
-    signature: meta.signature,
-  };
-  if (
-    typeof fields.linkId !== "string" ||
-    typeof fields.bookingRef !== "string" ||
-    !isPaymentType(fields.paymentType) ||
-    typeof fields.journey !== "string" ||
-    typeof fields.clientName !== "string" ||
-    !isCurrency(fields.currency) ||
-    typeof fields.signature !== "string" ||
-    !Number.isSafeInteger(amount) ||
-    amount <= 0
-  ) {
-    return { state: "rejected", why: "metadata incomplete" };
-  }
-
-  const customerEmail = tx.customer?.email ?? "";
-  const expectedSignature = sign({
-    reference: tx.reference,
-    linkId: fields.linkId,
-    bookingRef: fields.bookingRef,
-    paymentType: fields.paymentType,
-    journey: fields.journey,
-    clientName: fields.clientName,
-    clientEmail: customerEmail,
-    amount,
-    currency: fields.currency,
-  });
-  if (!sameString(fields.signature, expectedSignature)) {
-    return { state: "rejected", why: "metadata signature mismatch" };
-  }
+  const details = readSignedDetails(tx);
+  if ("rejected" in details) return { state: "rejected", why: details.rejected };
 
   if (
     link &&
-    (fields.linkId !== link.id ||
-      amount !== link.amount ||
-      fields.currency !== link.currency ||
-      customerEmail.trim().toLowerCase() !== link.clientEmail.trim().toLowerCase())
+    (details.linkId !== link.id ||
+      details.amount !== link.amount ||
+      details.currency !== link.currency ||
+      details.clientEmail.trim().toLowerCase() !== link.clientEmail.trim().toLowerCase())
   ) {
     return { state: "rejected", why: "belongs to a different link" };
   }
 
   if (tx.status === "success") {
-    if (tx.amount !== amount || tx.currency !== fields.currency) {
+    if (tx.amount !== details.amount || tx.currency !== details.currency) {
       return { state: "rejected", why: "charged amount or currency differs from the link" };
     }
     return {
       state: "success",
-      linkId: fields.linkId,
+      linkId: details.linkId,
       payment: {
         reference: tx.reference,
         amount: tx.amount,
-        currency: fields.currency,
+        currency: details.currency,
         paidAt: tx.paid_at,
         channel: tx.channel ?? null,
-        clientEmail: customerEmail,
-        clientName: fields.clientName,
-        journey: fields.journey,
-        type: fields.paymentType,
-        bookingRef: fields.bookingRef,
+        clientEmail: details.clientEmail,
+        clientName: details.clientName,
+        journey: details.journey,
+        type: details.paymentType,
+        bookingRef: details.bookingRef,
       },
     };
   }
 
-  if (PENDING_STATUSES.has(tx.status)) return { state: "pending", linkId: fields.linkId };
-  return { state: "failed", linkId: fields.linkId, status: tx.status };
+  if (PENDING_STATUSES.has(tx.status)) return { state: "pending", linkId: details.linkId };
+  return { state: "failed", linkId: details.linkId, status: tx.status };
+}
+
+export type LinkPaymentRow = SignedDetails & {
+  reference: string;
+  state: "success" | "pending" | "failed";
+  /** Paystack's own status, e.g. success, abandoned, failed. */
+  status: string;
+  /** When it was paid, or when the checkout was started if unpaid. */
+  date: string | null;
+};
+
+const EMAIL_QUERY = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Payments made through our links, newest first, read live from Paystack.
+ * An email searches that customer's whole history; any other text matches
+ * booking reference, client name, journey or Paystack reference among the
+ * most recent transactions (up to maxPages × 100).
+ */
+export async function listLinkPayments({
+  query = "",
+  includeUnfinished = false,
+  maxPages = 3,
+}: {
+  query?: string;
+  includeUnfinished?: boolean;
+  maxPages?: number;
+} = {}): Promise<{ rows: LinkPaymentRow[]; truncated: boolean }> {
+  const q = query.trim().toLowerCase();
+  const byEmail = EMAIL_QUERY.test(q);
+  let customer: number | undefined;
+  if (byEmail) {
+    const id = await findCustomerId(q);
+    if (id === null) return { rows: [], truncated: false };
+    customer = id;
+  }
+
+  const rows: LinkPaymentRow[] = [];
+  let truncated = false;
+  for (let page = 1; page <= maxPages; page++) {
+    const list = await listTransactions({ customer, page, status: includeUnfinished ? undefined : "success" });
+    for (const tx of list.transactions) {
+      const details = readSignedDetails(tx);
+      if ("rejected" in details) continue;
+      const state = assessTransaction(tx).state;
+      if (state === "rejected") continue;
+      const haystack = [details.bookingRef, details.clientName, details.clientEmail, details.journey, tx.reference]
+        .join(" ")
+        .toLowerCase();
+      if (q && !byEmail && !haystack.includes(q)) continue;
+      rows.push({
+        ...details,
+        reference: tx.reference,
+        state,
+        status: tx.status,
+        date: tx.paid_at ?? tx.created_at ?? tx.createdAt ?? null,
+      });
+    }
+    if (page >= list.pageCount || list.transactions.length === 0) break;
+    if (page === maxPages) truncated = true;
+  }
+  return { rows, truncated };
 }
 
 /** The confirmed payment for this link, or null if it hasn't been paid. */

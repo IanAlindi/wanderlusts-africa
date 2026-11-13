@@ -142,15 +142,26 @@ function testPrefix() {
 
 const FOOTER = `The African Wanderlusts &nbsp;·&nbsp; <a href="mailto:${CONTACT_EMAIL}" style="color:${BRONZE};text-decoration:none;">${CONTACT_EMAIL}</a>`;
 
-/** 1. The private payment link, sent to the client from the Studio. */
-export async function sendPaymentLinkEmail(link: PaymentLink, url: string) {
+/**
+ * 1. The private payment link, sent to the client from the Studio, either as
+ * the first request or as a reminder. A copy goes to EMAIL_TO (Bcc) so the
+ * team's inbox keeps a record of every link sent.
+ */
+export async function sendPaymentLinkEmail(
+  link: PaymentLink,
+  url: string,
+  { reminder = false }: { reminder?: boolean } = {}
+) {
   const type = PAYMENT_TYPES[link.type].label;
   const amount = formatMoney(link.amount, link.currency);
   const due = formatDate(link.dueDate);
+  const journey = `<em>${escapeHtml(link.journey)}</em>`;
 
   const paragraphs = [
     `Dear ${escapeHtml(link.clientName)},`,
-    `Thank you for travelling with us. Your ${escapeHtml(type.toLowerCase())} for <em>${escapeHtml(link.journey)}</em> is now ready to be settled through our secure payment page.`,
+    reminder
+      ? `A gentle reminder that your ${escapeHtml(type.toLowerCase())} for ${journey} is due by ${escapeHtml(due)}. You can settle it at any time through our secure payment page.`
+      : `Thank you for travelling with us. Your ${escapeHtml(type.toLowerCase())} for ${journey} is now ready to be settled through our secure payment page.`,
     ...(link.note ? [escapeHtml(link.note).replace(/\n/g, "<br/>")] : []),
   ];
   const rows: Row[] = [
@@ -161,14 +172,16 @@ export async function sendPaymentLinkEmail(link: PaymentLink, url: string) {
     ["Booking reference", link.bookingRef],
   ];
 
+  const teamCopy = process.env.EMAIL_TO;
   await getTransporter().sendMail({
     from: from(),
     to: link.clientEmail,
+    bcc: teamCopy && teamCopy.toLowerCase() !== link.clientEmail.toLowerCase() ? teamCopy : undefined,
     replyTo: process.env.EMAIL_TO || CONTACT_EMAIL,
-    subject: `${testPrefix()}Your ${type.toLowerCase()} for ${link.journey}`,
+    subject: `${testPrefix()}${reminder ? "Reminder: your" : "Your"} ${type.toLowerCase()} for ${link.journey}`,
     html: brandedEmail({
       preheader: `${type} of ${amount} due by ${due}`,
-      eyebrow: "The African Wanderlusts",
+      eyebrow: reminder ? "A gentle reminder" : "The African Wanderlusts",
       title: `Your ${type.toLowerCase()}`,
       subtitle: link.journey,
       paragraphs,
