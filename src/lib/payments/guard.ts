@@ -36,6 +36,7 @@ export function privatePageMetadata(title: string): Metadata {
     title,
     robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
     // Links carry their token in the URL: never send it on to Paystack or anyone else.
-    referrer: "no-referrer",
+    // (same-origin, not no-referrer, which makes form posts send "Origin: null" and fail.)
+    referrer: "same-origin",
   };
 }
