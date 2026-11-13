@@ -75,7 +75,7 @@ export function PaymentLinkStudio() {
   const errors: LinkFieldErrors = state.status === "error" ? state.errors : {};
 
   return (
-    <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[1fr_460px]">
+    <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1fr)_460px]">
       <form action={action} noValidate className={`${card} flex flex-col gap-8`}>
         <div className="flex items-center gap-5 border-b border-[#1a1a1a]/8 pb-6">
           <span className="font-serif text-4xl leading-none text-[#8c734b]/35">01</span>
@@ -209,19 +209,19 @@ function CreatedLink({ url, token, preview }: { url: string; token: string; prev
   ];
 
   return (
-    <section aria-live="polite" className={`${card} flex flex-col gap-7`}>
+    <section aria-live="polite" className={`${card} flex min-w-0 flex-col gap-7`}>
       <div className="flex flex-col gap-2">
         <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-[#8c734b]">Link ready</p>
-        <h2 className="font-serif text-3xl tracking-tight text-[#1a1a1a]">
+        <h2 className="font-serif text-3xl tracking-tight text-[#1a1a1a] [overflow-wrap:anywhere]">
           {preview.payment} · {preview.amount}
         </h2>
       </div>
 
       <dl className="flex flex-col">
         {rows.map(([term, value]) => (
-          <div key={term} className="grid grid-cols-[130px_1fr] gap-4 border-t border-[#1a1a1a]/8 py-3">
+          <div key={term} className="grid grid-cols-[130px_minmax(0,1fr)] gap-4 border-t border-[#1a1a1a]/8 py-3">
             <dt className="pt-1 text-[10px] font-medium uppercase tracking-[0.24em] text-[#1a1a1a]/45">{term}</dt>
-            <dd className="break-words font-serif text-[16px] text-[#1a1a1a]">{value}</dd>
+            <dd className="min-w-0 font-serif text-[16px] text-[#1a1a1a] [overflow-wrap:anywhere]">{value}</dd>
           </div>
         ))}
       </dl>

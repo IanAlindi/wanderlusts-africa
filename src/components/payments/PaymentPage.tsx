@@ -22,7 +22,7 @@ export function PaymentShell({
       <section className="bg-[#111111] px-8 py-20 text-[#faf8f4] lg:py-24">
         <div className="mx-auto max-w-[1120px]">
           <p className="mb-6 text-[11px] font-medium uppercase tracking-[0.45em] text-[#c5a572]">{eyebrow}</p>
-          <h1 className="max-w-3xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+          <h1 className="max-w-3xl font-serif text-4xl leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-5xl lg:text-6xl">
             {title}
             {subtitle && (
               <>
@@ -50,9 +50,9 @@ export function DetailList({ rows }: { rows: [string, string][] }) {
       {rows
         .filter(([, value]) => value.trim().length > 0)
         .map(([term, value]) => (
-          <div key={term} className="grid grid-cols-1 gap-1 border-t border-[#1a1a1a]/8 py-4 sm:grid-cols-[200px_1fr] sm:gap-6">
+          <div key={term} className="grid grid-cols-1 gap-1 border-t border-[#1a1a1a]/8 py-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6">
             <dt className="pt-1 text-[10px] font-medium uppercase tracking-[0.28em] text-[#1a1a1a]/45">{term}</dt>
-            <dd className="font-serif text-[17px] leading-relaxed text-[#1a1a1a]">{value}</dd>
+            <dd className="min-w-0 font-serif text-[17px] leading-relaxed text-[#1a1a1a] [overflow-wrap:anywhere]">{value}</dd>
           </div>
         ))}
     </dl>
@@ -99,7 +99,7 @@ export function StatusPanel({
   return (
     <div className="flex flex-col items-center gap-8 border border-[#1a1a1a]/10 bg-white px-8 py-16 text-center sm:px-12 lg:py-20">
       <StatusIcon tone={tone} />
-      <div className="flex w-full max-w-xl flex-col items-center gap-5">
+      <div className="flex w-full min-w-0 max-w-xl flex-col items-center gap-5 [overflow-wrap:anywhere]">
         <h2 className="font-serif text-3xl tracking-tight text-[#1a1a1a] sm:text-4xl">{title}</h2>
         {children}
       </div>

@@ -51,8 +51,10 @@ function PaymentDue({ link, token }: { link: PaymentLink; token: string }) {
       subtitle={link.journey}
       testMode={isTestMode()}
     >
-      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_380px]">
-        <div className={`${card} flex flex-col gap-8`}>
+      {/* minmax(0,1fr) + overflow-wrap:anywhere: long unbroken text (e.g. a URL in a note) wraps
+          instead of widening the column and pushing the payment box off screen. */}
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className={`${card} flex min-w-0 flex-col gap-8 [overflow-wrap:anywhere]`}>
           <div className="flex flex-col gap-4">
             <p className="font-serif text-2xl text-[#1a1a1a]">Dear {link.clientName},</p>
             <p className="whitespace-pre-line text-base leading-relaxed text-[#1a1a1a]/65">{link.summary}</p>
@@ -73,7 +75,7 @@ function PaymentDue({ link, token }: { link: PaymentLink; token: string }) {
           />
         </div>
 
-        <aside className={`${card} flex flex-col gap-6 lg:sticky lg:top-32`}>
+        <aside className={`${card} flex min-w-0 flex-col gap-6 [overflow-wrap:anywhere] lg:sticky lg:top-32`}>
           <div className="flex flex-col gap-2">
             <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#1a1a1a]/45">Amount due</p>
             <p className="font-serif text-4xl tracking-tight text-[#1a1a1a] sm:text-5xl">{amount}</p>

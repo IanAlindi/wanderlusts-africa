@@ -42,7 +42,7 @@ function brandedEmail({
       ([label, value]) => `
         <tr>
           <td style="padding:14px 28px 14px 0;border-top:1px solid ${HAIRLINE};font-family:${SANS};font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:${BRONZE};white-space:nowrap;vertical-align:top;width:38%;">${escapeHtml(label)}</td>
-          <td style="padding:14px 0;border-top:1px solid ${HAIRLINE};font-family:${SERIF};font-size:16px;line-height:1.5;color:${INK};vertical-align:top;">${escapeHtml(value).replace(/\n/g, "<br/>")}</td>
+          <td style="padding:14px 0;border-top:1px solid ${HAIRLINE};font-family:${SERIF};font-size:16px;line-height:1.5;color:${INK};vertical-align:top;word-break:break-word;overflow-wrap:anywhere;">${escapeHtml(value).replace(/\n/g, "<br/>")}</td>
         </tr>`
     )
     .join("");
@@ -50,7 +50,7 @@ function brandedEmail({
   const paragraphsHtml = paragraphs
     .map(
       (p) =>
-        `<p style="margin:0 0 16px;font-family:${SERIF};font-size:17px;line-height:1.7;color:${INK};">${p}</p>`
+        `<p style="margin:0 0 16px;font-family:${SERIF};font-size:17px;line-height:1.7;color:${INK};word-break:break-word;overflow-wrap:anywhere;">${p}</p>`
     )
     .join("");
 
@@ -173,12 +173,13 @@ export async function sendPaymentLinkEmail(link: PaymentLink, url: string) {
       subtitle: link.journey,
       paragraphs,
       rows,
-      cta: { label: "Pay securely", href: url },
+      // "View and pay": the email opens the payment page; its own "Pay securely" button opens Paystack.
+      cta: { label: "View and pay", href: url },
       aside: `Payments are processed securely by Paystack. If you have any questions, simply reply to this email.`,
       footer: FOOTER,
     }),
     text: plainText(`Your ${type.toLowerCase()} — ${link.journey}`, paragraphs, rows, [
-      `Pay securely: ${url}`,
+      `View and pay: ${url}`,
       "Payments are processed securely by Paystack.",
     ]),
   });
