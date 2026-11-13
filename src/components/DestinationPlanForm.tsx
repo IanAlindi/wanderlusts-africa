@@ -14,14 +14,20 @@ const field =
 const lbl =
   "mb-2 block text-[10px] font-medium uppercase tracking-[0.25em] text-[#1a1a1a]/45";
 
+const optional = "text-[11px] text-[#1a1a1a]/35";
+
 export default function DestinationPlanForm({
   destination,
+  travelYears,
 }: {
   destination: string;
+  /** Years offered in the travel-year select, worked out by the page. */
+  travelYears: number[];
 }) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [children, setChildren] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -93,17 +99,27 @@ export default function DestinationPlanForm({
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label className={lbl} htmlFor="dp-first">First Name</label>
-          <input id="dp-first" type="text" required placeholder="Your first name" className={field} />
+          <input id="dp-first" type="text" required autoComplete="given-name" placeholder="Your first name" className={field} />
         </div>
         <div>
           <label className={lbl} htmlFor="dp-last">Last Name</label>
-          <input id="dp-last" type="text" required placeholder="Your last name" className={field} />
+          <input id="dp-last" type="text" required autoComplete="family-name" placeholder="Your last name" className={field} />
         </div>
       </div>
 
-      <div>
-        <label className={lbl} htmlFor="dp-contact">Email / WhatsApp</label>
-        <input id="dp-contact" type="text" required placeholder="How can we reach you?" className={field} />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label className={lbl} htmlFor="dp-email">Email Address</label>
+          <input id="dp-email" type="email" required autoComplete="email" placeholder="name@example.com" className={field} />
+        </div>
+        <div>
+          {/* The hint sits outside the label: label text becomes the field name in the enquiry email. */}
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <label className={lbl.replace("mb-2 ", "")} htmlFor="dp-phone">WhatsApp / Telephone</label>
+            <span className={optional}>Optional</span>
+          </div>
+          <input id="dp-phone" type="tel" autoComplete="tel" placeholder="+1 234 567 8900" className={field} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -114,13 +130,55 @@ export default function DestinationPlanForm({
             {months.map((m) => (
               <option key={m} value={m} className="text-black">{m}</option>
             ))}
+            <option value="Flexible" className="text-black">Flexible</option>
           </select>
         </div>
         <div>
-          <label className={lbl} htmlFor="dp-travellers">Number of Travellers</label>
-          <input id="dp-travellers" type="number" min={1} required placeholder="e.g. 2" className={field} />
+          <label className={lbl} htmlFor="dp-year">Year</label>
+          <select id="dp-year" defaultValue="" className={`${field} appearance-none`}>
+            <option value="" disabled className="text-black">Select year</option>
+            {travelYears.map((y) => (
+              <option key={y} value={String(y)} className="text-black">{y}</option>
+            ))}
+            <option value="Flexible" className="text-black">Flexible</option>
+          </select>
         </div>
       </div>
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label className={lbl} htmlFor="dp-adults">Adults</label>
+          <input id="dp-adults" type="number" min={1} max={50} required placeholder="e.g. 2" className={field} />
+        </div>
+        <div>
+          <label className={lbl} htmlFor="dp-children">Children (under 18)</label>
+          <input
+            id="dp-children"
+            type="number"
+            min={0}
+            max={20}
+            placeholder="0"
+            onChange={(e) => setChildren(Number(e.currentTarget.value) || 0)}
+            className={field}
+          />
+        </div>
+      </div>
+
+      {children > 0 && (
+        <div>
+          <label className={lbl} htmlFor="dp-children-ages">Children&apos;s Ages</label>
+          <input
+            id="dp-children-ages"
+            type="text"
+            required
+            placeholder="e.g. 8 and 12"
+            className={field}
+          />
+          <p className="mt-2 text-[12px] leading-relaxed text-[#1a1a1a]/45">
+            Some safari camps have minimum ages, so this helps us choose the right places.
+          </p>
+        </div>
+      )}
 
       <div>
         <label className={lbl} htmlFor="dp-message">Anything we should know?</label>
@@ -140,12 +198,13 @@ export default function DestinationPlanForm({
         {submitting ? "Sending…" : "Request This Journey"}
       </button>
       {error && (
-        <p className="text-center text-[11px] leading-relaxed text-red-700">
+        <p role="alert" className="text-center text-[12px] leading-relaxed text-[#9b3b2f]">
           {error}
         </p>
       )}
       <p className="text-center text-[11px] leading-relaxed text-[#1a1a1a]/40">
-        No obligation. We respond within one business day.
+        No obligation. Within one business day we&apos;ll send you a private proposal.
+        If you&apos;d like to go ahead, a deposit (usually 30%) secures your journey.
       </p>
     </form>
   );

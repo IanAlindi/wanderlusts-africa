@@ -36,6 +36,9 @@ export default async function DestinationPage({
 
   const shortName = dest.title.split(",")[0].split(" — ")[0];
   const others = destinations.filter((d) => d.slug !== slug).slice(0, 3);
+  // Worked out when the page is built, so server and browser agree on the list.
+  const thisYear = new Date().getFullYear();
+  const travelYears = [thisYear, thisYear + 1, thisYear + 2];
 
   return (
     <main className="bg-[#faf8f4]">
@@ -119,7 +122,7 @@ export default async function DestinationPage({
               <h2 className="mb-6 font-serif text-3xl tracking-tight text-[#1a1a1a]">
                 Plan your journey to {shortName}
               </h2>
-              <DestinationPlanForm destination={shortName} />
+              <DestinationPlanForm destination={shortName} travelYears={travelYears} />
             </Reveal>
           </div>
         </div>
