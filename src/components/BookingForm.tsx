@@ -325,7 +325,7 @@ export default function BookingForm() {
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <label className={lbl} htmlFor="bf-budget">Indicative Budget (per journey)</label>
+              <label className={lbl} htmlFor="bf-budget">Indicative Budget (whole journey, all travellers)</label>
               <select id="bf-budget" defaultValue="" className={`${field} appearance-none`}>
                 <option value="" disabled className="text-black">Select a range</option>
                 {budgetRanges.map((r) => (
