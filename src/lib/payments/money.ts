@@ -15,7 +15,11 @@ export const MIN_SUBUNITS: Record<Currency, number> = { USD: 200, KES: 300 };
  * positive amount with at most two decimals.
  */
 export function toSubunits(input: string, currency: Currency): number | null {
-  const cleaned = input.replace(/[,\s]/g, "");
+  const compact = input.replace(/\s/g, "");
+  // Commas are accepted only as thousands separators (50,000 or 1,250,000.50), so a
+  // decimal comma such as "50000,0" is rejected instead of silently becoming 500000.
+  if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(compact)) return null;
+  const cleaned = compact.replace(/,/g, "");
   const match = /^(\d{1,9})(?:\.(\d{1,2}))?$/.exec(cleaned);
   if (!match) return null;
 

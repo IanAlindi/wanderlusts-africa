@@ -10,7 +10,12 @@ import {
   type LinkPreview,
   type SignInState,
 } from "@/app/studio/payments/actions";
+import type { Currency } from "@/lib/payments/config";
 import type { LinkFieldErrors, LinkFormValues } from "@/lib/payments/link-form";
+import { formatMoney, toSubunits } from "@/lib/payments/money";
+
+// Local check so the server-only config module stays out of the browser bundle.
+const isCurrency = (value: string): value is Currency => value === "USD" || value === "KES";
 import { area, card, errorText, field, label, primaryButton, secondaryButton } from "./styles";
 
 export function PasscodeForm() {
@@ -69,10 +74,29 @@ function errorProps(name: keyof LinkFormValues, errors: LinkFieldErrors) {
     : {};
 }
 
+/** Live "Client pays" line under the amount, so a typo like an extra zero stands out. */
+function AmountPreview({ amount, currency }: { amount: string; currency: string }) {
+  if (!amount.trim()) return null;
+  const subunits = isCurrency(currency) ? toSubunits(amount, currency) : null;
+  return (
+    <p aria-live="polite" className="text-[14px] text-[#1a1a1a]/70 sm:col-span-2">
+      {subunits === null || !isCurrency(currency) ? (
+        <span className="text-[#9b3b2f]">That amount isn&apos;t valid yet. Use commas for thousands and a dot for cents.</span>
+      ) : (
+        <>
+          Client pays: <strong className="font-serif text-[18px] text-[#1a1a1a]">{formatMoney(subunits, currency)}</strong>
+        </>
+      )}
+    </p>
+  );
+}
+
 export function PaymentLinkStudio() {
   const [state, action, pending] = useActionState(createLink, INITIAL_LINK_STATE);
   const values: Partial<LinkFormValues> = state.status === "idle" ? {} : state.values;
   const errors: LinkFieldErrors = state.status === "error" ? state.errors : {};
+  const [amountText, setAmountText] = useState("");
+  const [currencyText, setCurrencyText] = useState("USD");
 
   return (
     <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1fr)_460px]">
@@ -130,18 +154,21 @@ export function PaymentLinkStudio() {
           <div>
             <label className={label} htmlFor="studio-amount">Amount</label>
             <input id="studio-amount" name="amount" type="text" inputMode="decimal" required placeholder="4,750"
-              defaultValue={values.amount} className={field} {...errorProps("amount", errors)} />
+              defaultValue={values.amount} onChange={(e) => setAmountText(e.currentTarget.value)}
+              className={field} {...errorProps("amount", errors)} />
             <FieldError id="studio-amount-error" message={errors.amount} />
           </div>
           <div>
             <label className={label} htmlFor="studio-currency">Currency</label>
             <select id="studio-currency" name="currency" defaultValue={values.currency ?? "USD"}
+              onChange={(e) => setCurrencyText(e.currentTarget.value)}
               className={`${field} appearance-none`} {...errorProps("currency", errors)}>
               <option value="USD">USD — US dollars</option>
               <option value="KES">KES — Kenyan shillings</option>
             </select>
             <FieldError id="studio-currency-error" message={errors.currency} />
           </div>
+          <AmountPreview amount={amountText} currency={currencyText} />
           <div>
             <label className={label} htmlFor="studio-dueDate">Due date</label>
             <input id="studio-dueDate" name="dueDate" type="date" required

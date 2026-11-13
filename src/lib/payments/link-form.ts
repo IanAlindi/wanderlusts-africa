@@ -100,7 +100,7 @@ export function validateLinkForm(values: LinkFormValues): LinkFormResult {
   if (isCurrency(currency)) {
     amount = toSubunits(values.amount, currency);
     if (amount === null) {
-      errors.amount = "Enter an amount such as 4750 or 4,750.50.";
+      errors.amount = "Enter an amount such as 4750 or 4,750.50 (commas for thousands, a dot for cents).";
     } else if (amount < MIN_SUBUNITS[currency]) {
       errors.amount = `Paystack's minimum is ${formatMoney(MIN_SUBUNITS[currency], currency)}.`;
     }
