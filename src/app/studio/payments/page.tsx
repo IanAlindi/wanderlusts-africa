@@ -3,7 +3,7 @@ import Link from "next/link";
 import PaymentsView from "@/components/payments/PaymentsView";
 import { CheckLinkPanel, PasscodeForm, PaymentLinkStudio } from "@/components/payments/StudioForms";
 import { isTestMode } from "@/lib/payments/config";
-import { requirePaymentsEnabled } from "@/lib/payments/guard";
+import { requirePaymentsEnabledAtRequest } from "@/lib/payments/guard";
 import { isStudioSignedIn } from "@/lib/payments/studio-auth";
 import { signOut } from "./actions";
 
@@ -44,7 +44,7 @@ export default async function StudioPaymentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  requirePaymentsEnabled();
+  await requirePaymentsEnabledAtRequest();
   const signedIn = await isStudioSignedIn();
   const params = await searchParams;
   const requested = first(params.view);

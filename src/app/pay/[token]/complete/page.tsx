@@ -9,7 +9,7 @@ import {
 import { primaryButton, secondaryButton } from "@/components/payments/styles";
 import { assessTransaction, REFERENCE_PATTERN, type Assessment } from "@/lib/payments/checkout";
 import { CONTACT_EMAIL, isTestMode, PAYMENT_TYPES } from "@/lib/payments/config";
-import { requirePaymentsEnabled } from "@/lib/payments/guard";
+import { requirePaymentsEnabledAtRequest } from "@/lib/payments/guard";
 import { decodePaymentLink, isLinkExpired, type PaymentLink } from "@/lib/payments/link-token";
 import { formatMoney } from "@/lib/payments/money";
 import { PaystackApiError, verifyTransaction } from "@/lib/payments/paystack";
@@ -56,7 +56,7 @@ export default async function CompletePage({
   params: Promise<{ token: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  requirePaymentsEnabled();
+  await requirePaymentsEnabledAtRequest();
   const { token } = await params;
   const query = await searchParams;
 

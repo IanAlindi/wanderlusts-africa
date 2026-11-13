@@ -11,13 +11,13 @@ import { card } from "@/components/payments/styles";
 import { findPaidPayment } from "@/lib/payments/checkout";
 import { isTestMode, PAYMENT_TYPES } from "@/lib/payments/config";
 import type { ConfirmedPayment } from "@/lib/payments/emails";
-import { requirePaymentsEnabled } from "@/lib/payments/guard";
+import { requirePaymentsEnabledAtRequest } from "@/lib/payments/guard";
 import { decodePaymentLink, isLinkExpired, type PaymentLink } from "@/lib/payments/link-token";
 import { formatDate, formatMoney } from "@/lib/payments/money";
 import { PaystackApiError } from "@/lib/payments/paystack";
 
 export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {
-  requirePaymentsEnabled();
+  await requirePaymentsEnabledAtRequest();
   const { token } = await params;
 
   // Expired links still decode here so a link paid before it expired shows "received".
