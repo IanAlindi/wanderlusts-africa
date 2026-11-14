@@ -1,7 +1,7 @@
+import nodemailer, { type SendMailOptions, type Transporter } from "nodemailer";
 import {
   BRONZE,
   escapeHtml,
-  getTransporter,
   HAIRLINE,
   INK,
   PAPER,
@@ -14,6 +14,60 @@ import type { PaymentLink } from "./link-token";
 import { formatDate, formatMoney } from "./money";
 
 type Row = [label: string, value: string];
+
+let paymentsTransporter: Transporter | null = null;
+
+/**
+ * Same mail server and account as the enquiry forms, but with timeouts, so a
+ * slow or unreachable server fails within seconds instead of leaving a payment
+ * step hanging.
+ */
+function transporter(): Transporter {
+  if (!paymentsTransporter) {
+    paymentsTransporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: Number(process.env.EMAIL_PORT ?? 587),
+      secure: false, // STARTTLS on port 587
+      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASSWORD },
+      connectionTimeout: 8_000,
+      greetingTimeout: 8_000,
+      socketTimeout: 20_000,
+    });
+  }
+  return paymentsTransporter;
+}
+
+/** A refused login, a rejected address or a 5xx reply won't succeed on a retry. */
+function isPermanent(err: unknown): boolean {
+  const { code, responseCode } = (err ?? {}) as { code?: unknown; responseCode?: unknown };
+  return code === "EAUTH" || code === "EENVELOPE" || (typeof responseCode === "number" && responseCode >= 500);
+}
+
+/** Sends, retrying passing problems (timeouts, dropped connections) with a short pause. */
+async function deliver(mail: SendMailOptions, attempts: number): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await transporter().sendMail(mail);
+      return;
+    } catch (err) {
+      if (attempt >= attempts || isPermanent(err)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+    }
+  }
+}
+
+/** Plain-English reason for the Studio when an email can't be sent. */
+export function emailFailureMessage(err: unknown): string {
+  const code = (err as { code?: unknown })?.code;
+  if (code === "EAUTH") {
+    return "The email account refused to sign in. Check the email settings (EMAIL_USER and EMAIL_PASSWORD).";
+  }
+  if (code === "EENVELOPE") return "The email server rejected the address. Check the client's email for typos.";
+  if (code === "ETIMEDOUT" || code === "ECONNECTION" || code === "ESOCKET" || code === "EDNS") {
+    return "The email server didn't respond. Wait a minute, check your team inbox for the copy, then try again.";
+  }
+  return "The email couldn't be sent. Check the email settings and try again.";
+}
 
 function brandedEmail({
   preheader,
@@ -173,7 +227,7 @@ export async function sendPaymentLinkEmail(
   ];
 
   const teamCopy = process.env.EMAIL_TO;
-  await getTransporter().sendMail({
+  await deliver({
     from: from(),
     to: link.clientEmail,
     bcc: teamCopy && teamCopy.toLowerCase() !== link.clientEmail.toLowerCase() ? teamCopy : undefined,
@@ -195,7 +249,7 @@ export async function sendPaymentLinkEmail(
       `View and pay: ${url}`,
       "Payments are processed securely by Paystack.",
     ]),
-  });
+  }, 2);
 }
 
 export type ConfirmedPayment = {
@@ -216,8 +270,8 @@ function paidOn(paidAt: string | null) {
   return date.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Nairobi" });
 }
 
-/** 2. Receipt to the client after a confirmed payment. */
-export async function sendPaymentReceipt(p: ConfirmedPayment) {
+/** 2. Receipt to the client after a confirmed payment. Retried up to `attempts` times. */
+export async function sendPaymentReceipt(p: ConfirmedPayment, { attempts = 3 }: { attempts?: number } = {}) {
   const type = PAYMENT_TYPES[p.type].label;
   const amount = formatMoney(p.amount, p.currency);
 
@@ -234,7 +288,7 @@ export async function sendPaymentReceipt(p: ConfirmedPayment) {
     ["Payment reference", p.reference],
   ];
 
-  await getTransporter().sendMail({
+  await deliver({
     from: from(),
     to: p.clientEmail,
     replyTo: process.env.EMAIL_TO || CONTACT_EMAIL,
@@ -250,11 +304,17 @@ export async function sendPaymentReceipt(p: ConfirmedPayment) {
       footer: FOOTER,
     }),
     text: plainText(`Payment received — ${p.journey}`, paragraphs, rows),
-  });
+  }, attempts);
 }
 
-/** 3. Internal notification to EMAIL_TO. */
-export async function sendPaymentNotification(p: ConfirmedPayment) {
+/**
+ * 3. Internal notification to EMAIL_TO. When the client's receipt couldn't be
+ * sent, it says so in the subject and body, so the team can resend it.
+ */
+export async function sendPaymentNotification(
+  p: ConfirmedPayment,
+  { receiptFailed = false, attempts = 2 }: { receiptFailed?: boolean; attempts?: number } = {}
+) {
   const type = PAYMENT_TYPES[p.type].label;
   const amount = formatMoney(p.amount, p.currency);
 
@@ -273,11 +333,16 @@ export async function sendPaymentNotification(p: ConfirmedPayment) {
     ["Paystack reference", p.reference],
   ];
 
-  await getTransporter().sendMail({
+  const receiptWarning = receiptFailed
+    ? `<strong>The receipt email to the client could not be sent.</strong> In the Payments Studio, open Payments and press Resend receipt for ${escapeHtml(p.reference)}.`
+    : "";
+  const testNote = isTestMode() ? "This was a Paystack TEST payment. No real money moved." : "";
+
+  await deliver({
     from: from(),
     to: process.env.EMAIL_TO,
     replyTo: p.clientEmail,
-    subject: `${testPrefix()}Payment received — ${p.bookingRef} ${type} — ${amount}`,
+    subject: `${testPrefix()}Payment received — ${p.bookingRef} ${type} — ${amount}${receiptFailed ? " — receipt NOT sent" : ""}`,
     html: brandedEmail({
       preheader: `${p.clientName} paid ${amount}`,
       eyebrow: isTestMode() ? "Payment received · Test mode" : "Payment received",
@@ -285,11 +350,12 @@ export async function sendPaymentNotification(p: ConfirmedPayment) {
       subtitle: `from ${p.clientName}`,
       paragraphs,
       rows,
-      aside: isTestMode()
-        ? "This was a Paystack TEST payment. No real money moved."
-        : undefined,
+      aside: [receiptWarning, testNote].filter(Boolean).join("<br/><br/>") || undefined,
       footer: "Sent from theafricanwanderlusts.com &nbsp;·&nbsp; Held in confidence",
     }),
-    text: plainText(`${type} paid — ${p.clientName}`, paragraphs, rows),
-  });
+    text: plainText(`${type} paid — ${p.clientName}`, paragraphs, rows, [
+      ...(receiptFailed ? ["The receipt email to the client could not be sent. Use Resend receipt in the Payments Studio."] : []),
+      ...(testNote ? [testNote] : []),
+    ]),
+  }, attempts);
 }

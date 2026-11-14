@@ -87,15 +87,19 @@ async function handleChargeSuccess(reference: string) {
     return;
   }
 
-  const [receipt, notification] = await Promise.allSettled([
-    sendPaymentReceipt(assessment.payment),
-    sendPaymentNotification(assessment.payment),
-  ]);
-  if (receipt.status === "rejected") {
-    console.error(`[payments] receipt email failed for ${reference} (${errorCode(receipt.reason)})`);
+  // Receipt first (retried), then the team notification, which says so if the
+  // receipt couldn't be sent, so nobody is left without one unnoticed.
+  let receiptFailed = false;
+  try {
+    await sendPaymentReceipt(assessment.payment);
+  } catch (err) {
+    receiptFailed = true;
+    console.error(`[payments] receipt email failed for ${reference} (${errorCode(err)})`);
   }
-  if (notification.status === "rejected") {
-    console.error(`[payments] notification email failed for ${reference} (${errorCode(notification.reason)})`);
+  try {
+    await sendPaymentNotification(assessment.payment, { receiptFailed });
+  } catch (err) {
+    console.error(`[payments] notification email failed for ${reference} (${errorCode(err)})`);
   }
   console.info(`[payments] webhook processed ${reference}`);
 }

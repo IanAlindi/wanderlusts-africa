@@ -10,7 +10,12 @@ import {
   REFERENCE_PATTERN,
 } from "@/lib/payments/checkout";
 import { PAYMENT_TYPES, PaymentsConfigError, resolveBaseUrl } from "@/lib/payments/config";
-import { sendPaymentLinkEmail, sendPaymentReceipt, type ConfirmedPayment } from "@/lib/payments/emails";
+import {
+  emailFailureMessage,
+  sendPaymentLinkEmail,
+  sendPaymentReceipt,
+  type ConfirmedPayment,
+} from "@/lib/payments/emails";
 import { requirePaymentsEnabled } from "@/lib/payments/guard";
 import {
   readLinkForm,
@@ -201,7 +206,7 @@ export async function emailLink(_prev: EmailLinkState, formData: FormData): Prom
     await sendPaymentLinkEmail(link, url, { reminder });
   } catch (err) {
     console.error(`[payments] payment link email failed for booking ${link.bookingRef} (${errorCode(err)})`);
-    return { status: "error", message: "The email couldn't be sent. Check the email settings and try again." };
+    return { status: "error", message: emailFailureMessage(err) };
   }
   console.info(`[payments] payment ${reminder ? "reminder" : "link"} emailed for booking ${link.bookingRef}`);
   return { status: "sent", to: link.clientEmail, reminder };
@@ -278,11 +283,14 @@ export async function resendReceipt(_prev: ResendReceiptState, formData: FormDat
     if (assessment.state !== "success") {
       return { status: "error", message: "Paystack doesn't show this as a completed payment, so no receipt was sent." };
     }
-    await sendPaymentReceipt(assessment.payment);
+    await sendPaymentReceipt(assessment.payment, { attempts: 2 });
     console.info(`[payments] receipt resent for ${reference}`);
     return { status: "sent", to: assessment.payment.clientEmail };
   } catch (err) {
     console.error(`[payments] receipt resend failed for ${reference} (${errorCode(err)})`);
-    return { status: "error", message: "The receipt couldn't be sent. Try again shortly." };
+    return {
+      status: "error",
+      message: err instanceof PaystackApiError ? "Paystack couldn't be reached. Try again shortly." : emailFailureMessage(err),
+    };
   }
 }
