@@ -89,12 +89,17 @@ export function getLinkSecret(): string {
 
 /**
  * The public origin used to build links and the Paystack callback URL.
- * PAYMENTS_BASE_URL wins (useful behind a tunnel); otherwise the request's own
- * host is used, so localhost, Vercel previews and production all just work.
+ * PAYMENTS_BASE_URL wins (useful behind a tunnel). On Vercel production it is
+ * the site's main domain (VERCEL_PROJECT_PRODUCTION_URL), so a link never
+ * carries a protected *.vercel.app address even if the Studio was opened on
+ * one. Otherwise the request's own host, so localhost and previews just work.
  */
 export function resolveBaseUrl(requestHeaders: Headers): string {
   const override = (process.env.PAYMENTS_BASE_URL ?? "").trim().replace(/\/+$/, "");
   if (override) return override;
+
+  const productionHost = (process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "").trim();
+  if (process.env.VERCEL_ENV === "production" && productionHost) return `https://${productionHost}`;
 
   const host =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
