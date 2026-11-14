@@ -16,9 +16,6 @@ import { decodePaymentLink, isLinkExpired, type PaymentLink } from "@/lib/paymen
 import { formatDate, formatMoney } from "@/lib/payments/money";
 import { PaystackApiError } from "@/lib/payments/paystack";
 
-/** Safaricom's per-payment M-Pesa limit (KES 150,000), in cents. */
-const MPESA_MAX_KES_SUBUNITS = 150_000_00;
-
 export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {
   await requirePaymentsEnabledAtRequest();
   const { token } = await params;
@@ -88,14 +85,7 @@ function PaymentDue({ link, token, payable }: { link: PaymentLink; token: string
             </p>
           </div>
           {payable ? (
-            <>
-              <PayButton token={token} />
-              {link.currency === "KES" && link.amount > MPESA_MAX_KES_SUBUNITS && (
-                <p className="text-[13px] leading-relaxed text-[#1a1a1a]/60">
-                  M-Pesa can&apos;t take more than KES 150,000 in one payment, so please pay this amount by card.
-                </p>
-              )}
-            </>
+            <PayButton token={token} />
           ) : (
             <p role="status" className="border-l-2 border-[#8c734b] bg-[#f2ece1] px-5 py-4 text-[14px] leading-relaxed text-[#1a1a1a]/75">
               Online payment in {link.currency} isn&apos;t available just yet. Please write to us at <ContactLine /> and

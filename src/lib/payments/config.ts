@@ -27,6 +27,12 @@ export const PAYMENT_TYPES = {
 } as const;
 export type PaymentType = keyof typeof PAYMENT_TYPES;
 
+/**
+ * Safaricom caps one M-Pesa payment at KES 150,000 (in cents here). Above it,
+ * the checkout offers card only, so a client can't pick a method that will fail.
+ */
+export const MPESA_MAX_KES_SUBUNITS = 150_000_00;
+
 export function isCurrency(value: unknown): value is Currency {
   return typeof value === "string" && (CURRENCIES as readonly string[]).includes(value);
 }

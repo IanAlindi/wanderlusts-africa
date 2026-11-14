@@ -75,6 +75,11 @@ export async function initializeTransaction(params: {
   reference: string;
   callback_url: string;
   metadata: Record<string, unknown>;
+  /**
+   * Limits the checkout to these methods. Leave unset to offer everything ticked
+   * in the dashboard: naming a method can switch on one that isn't ticked.
+   */
+  channels?: string[];
 }) {
   // Paystack documents `amount` as a string in subunits and `metadata` as stringified JSON.
   const res = await paystack<{ authorization_url: string; access_code: string; reference: string }>(

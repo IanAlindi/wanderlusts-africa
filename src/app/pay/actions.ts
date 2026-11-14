@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { buildMetadata, findPaidPayment, paymentReference } from "@/lib/payments/checkout";
-import { CONTACT_EMAIL, resolveBaseUrl } from "@/lib/payments/config";
+import { CONTACT_EMAIL, MPESA_MAX_KES_SUBUNITS, resolveBaseUrl } from "@/lib/payments/config";
 import { requirePaymentsEnabled } from "@/lib/payments/guard";
 import { decodePaymentLink } from "@/lib/payments/link-token";
 import { initializeTransaction, PaystackApiError } from "@/lib/payments/paystack";
@@ -58,6 +58,8 @@ export async function startPayment(_prev: StartPaymentState, formData: FormData)
       reference,
       callback_url: `${base}/pay/${token}/complete`,
       metadata: buildMetadata(link, reference, { cancelUrl: `${base}/pay/${token}` }),
+      // Too large for M-Pesa: show card only rather than a method that would fail.
+      channels: link.currency === "KES" && link.amount > MPESA_MAX_KES_SUBUNITS ? ["card"] : undefined,
     });
     if (!isPaystackCheckout(result.authorization_url)) throw new Error("UnexpectedCheckoutUrl");
     checkoutUrl = result.authorization_url;

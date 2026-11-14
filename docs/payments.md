@@ -27,6 +27,10 @@ Paystack public key, database or SDK: just `fetch` against `https://api.paystack
    Paystack transaction. The amount, currency, email, callback URL and **signed** metadata all
    come from the server. It then redirects to Paystack's `authorization_url`. The metadata's
    `cancel_action` sends a client who presses "Cancel payment" back to their payment page.
+   KES amounts above KES 150,000 (Safaricom's M-Pesa limit per payment) open a card-only checkout
+   (`channels: ["card"]`), so the client never picks a method that would fail. Smaller amounts
+   offer every method ticked in the dashboard. Naming channels can switch on one that isn't ticked,
+   so the code only ever names `card`.
    Coming back with the browser's Back button reloads the page, so the button never stays
    stuck on "Opening secure checkout…".
 4. **Return page** (`/pay/<token>/complete`). Paystack sends the client back with
