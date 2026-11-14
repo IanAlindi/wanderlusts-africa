@@ -15,23 +15,38 @@ Paystack public key, database or SDK: just `fetch` against `https://api.paystack
    currency, due date, booking reference and an optional note. The server seals all of it into
    an AES-256-GCM token (key derived from `PAYMENT_LINK_SECRET`) and returns `/pay/<token>`.
    Copy the link, share it on WhatsApp, or email it to the client from the Studio.
+   The Studio only offers currencies Paystack will charge for the account (read from Paystack's
+   `/balance`, cached 10 minutes): USD shows as "not switched on yet" until Paystack enables
+   it, and the Studio refuses to create or email a link the client couldn't pay. A common
+   misspelt email domain (gmail.con, gmial.com…) gets a one-click "Did you mean…?" fix.
 2. **Pay page** (`/pay/<token>`). The client sees the details and **Pay securely**. Nobody can
    read or change the amount in the link without `PAYMENT_LINK_SECRET`. Links stop working 30
    days after their due date.
 3. **Pay securely** (a Server Action). The server decrypts the token again, refuses a link that
    is already paid, creates a unique reference (`WA-2027-014-DEP-3F9A1C2B7E`), and initializes a
    Paystack transaction. The amount, currency, email, callback URL and **signed** metadata all
-   come from the server. It then redirects to Paystack's `authorization_url`.
+   come from the server. It then redirects to Paystack's `authorization_url`. The metadata's
+   `cancel_action` sends a client who presses "Cancel payment" back to their payment page.
+   Coming back with the browser's Back button reloads the page, so the button never stays
+   stuck on "Opening secure checkout…".
 4. **Return page** (`/pay/<token>/complete`). Paystack sends the client back with
    `?reference=…`. The server verifies the reference with Paystack and checks status, amount,
    currency, link and metadata signature. It then shows success, pending or failed (with
-   "Try again"). It sends no emails.
+   "Try again"). A pending page checks again by itself every 5 seconds for a minute. It sends
+   no emails. While a page checks with Paystack, a branded loading screen shows; unexpected
+   errors show a calm page with "Try again" instead of a technical one.
 5. **Webhook** (`/api/paystack/webhook`). Paystack posts `charge.success`. The server checks
    `x-paystack-signature` (HMAC SHA512 of the raw body with the secret key, compared in
    constant time) and answers 200 straight away. After responding, it verifies the transaction
    with Paystack again, checks the signed metadata, amount and currency, and sends:
-   - the **client receipt**;
-   - the **internal notification** to `EMAIL_TO`.
+   - the **client receipt** (tried up to 3 times);
+   - then the **internal notification** to `EMAIL_TO`. If the receipt couldn't be sent, the
+     notification says so in its subject ("receipt NOT sent") and body, so the team can press
+     **Resend receipt** in the Studio.
+
+   Payment emails use their own SMTP connection with timeouts (8 s to connect, 20 s idle), so a
+   slow mail server fails quickly instead of hanging. Passing failures are retried; a refused
+   login or rejected address is not, and the Studio explains the cause in plain English.
 
 **Why the metadata is signed.** Paystack checkouts started with a public key can carry any
 metadata. A transaction therefore only counts as a payment for one of our links when:
@@ -96,7 +111,7 @@ Set these in `.env.local` locally; `.env.example` is the template. Never commit 
 | `PAYMENT_LINK_SECRET` | yes | 64 random hex characters (`openssl rand -hex 32`). Encrypts links, signs metadata and the Studio cookie. **Changing it invalidates every link and signs everyone out of the Studio.** |
 | `STUDIO_PASSCODE` | yes | Passcode for `/studio/payments`, at least 8 characters. Use a long one: wrong guesses are only slowed down, not counted. Changing it signs everyone out. |
 | `PAYMENTS_ENABLED` | yes | Must be exactly `true`. Anything else makes `/studio`, `/pay` and the webhook return 404. |
-| `PAYMENTS_BASE_URL` | no | Public origin for links and the Paystack callback, e.g. a tunnel URL. By default the request's own host is used, which works on localhost, previews and production. |
+| `PAYMENTS_BASE_URL` | no | Public origin for links and the Paystack callback, e.g. a tunnel URL. On Vercel production the main domain (`VERCEL_PROJECT_PRODUCTION_URL`) is used, so links never carry a protected `*.vercel.app` address; elsewhere the request's own host. |
 | `PAYSTACK_ALLOW_LIVE` | no | Must be `true` before an `sk_live_` key is accepted. Without it, payments refuse to run with a live key. |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASSWORD` | yes | SMTP settings shared with the enquiry forms (`EMAIL_PORT` is usually 587). |
 | `EMAIL_TO` | yes | Inbox for enquiries and internal payment notifications. |
@@ -112,8 +127,10 @@ node scripts/paystack-check.mjs
 
 It confirms the key is a test key, that Paystack accepts it, and which of USD and KES the
 account can charge. If USD reports *"Currency not supported by merchant"*, ask Paystack support
-to enable USD for the business. A USD link shows the client a polite "not available yet,
-please contact us" message until then.
+to enable USD for the business. Until then the Studio won't create or email USD links, and an
+older USD link shows the client a polite "not available yet, please contact us" note instead of
+a Pay button. Once Paystack enables USD it becomes available within 10 minutes, with no code
+change.
 
 ## Receiving webhooks while testing
 
@@ -150,8 +167,8 @@ retries failed deliveries:
 - **Test mode:** hourly for 10 hours.
 - **Live mode:** every 3 minutes for the first 4 tries, then hourly for 72 hours.
 
-The webhook answers 200 straight away to keep retries rare. If an email fails after that, the
-error is logged with the reference; re-send it with the simulation script (test mode).
+The webhook answers 200 straight away to keep retries rare. If the receipt still fails after its
+retries, the team notification says so; press **Resend receipt** in the Studio's Payments tab.
 
 ## Test cards (from Paystack's Test Payments page, November 2026)
 
