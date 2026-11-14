@@ -90,7 +90,8 @@ export type CreateLinkState =
   | { status: "error"; message: string; errors: LinkFieldErrors; values: LinkFormValues }
   | { status: "created"; url: string; token: string; preview: LinkPreview; values: LinkFormValues };
 
-const SESSION_ENDED = "Your Studio session has ended. Refresh the page and sign in again.";
+const SESSION_ENDED =
+  "Your Studio session has ended (sessions last 12 hours). Open the Studio in a new tab and sign in, then come back here and press the button again. Nothing you typed is lost.";
 
 export async function createLink(_prev: CreateLinkState, formData: FormData): Promise<CreateLinkState> {
   requirePaymentsEnabled();

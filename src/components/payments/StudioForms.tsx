@@ -176,7 +176,42 @@ const CURRENCY_OPTIONS: { value: Currency; label: string }[] = [
   { value: "KES", label: "KES — Kenyan shillings" },
 ];
 
+/** Common misspellings of big email providers' domains. Exact matches only. */
+const DOMAIN_TYPOS: Record<string, string> = {
+  "gmail.con": "gmail.com", "gmail.co": "gmail.com", "gmail.cm": "gmail.com", "gmail.om": "gmail.com",
+  "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gnail.com": "gmail.com",
+  "gmaill.com": "gmail.com", "yahoo.con": "yahoo.com", "yahoo.cm": "yahoo.com", "yaho.com": "yahoo.com",
+  "yahooo.com": "yahoo.com", "hotmial.com": "hotmail.com", "hotmai.com": "hotmail.com", "hotmal.com": "hotmail.com",
+  "hotmail.con": "hotmail.com", "hotmail.co": "hotmail.com", "outlok.com": "outlook.com", "outloo.com": "outlook.com",
+  "outlook.con": "outlook.com", "outlook.co": "outlook.com", "iclod.com": "icloud.com", "icould.com": "icloud.com",
+  "icloud.con": "icloud.com",
+};
+
+/** "jane@gmial.com" → "jane@gmail.com"; null when nothing looks misspelt. */
+function suggestEmail(value: string): string | null {
+  const email = value.trim().toLowerCase();
+  const at = email.lastIndexOf("@");
+  if (at < 1) return null;
+  const fix = DOMAIN_TYPOS[email.slice(at + 1)];
+  return fix ? `${email.slice(0, at)}@${fix}` : null;
+}
+
 export function PaymentLinkStudio({ acceptedCurrencies }: { acceptedCurrencies: string[] }) {
+  // Bumping the key gives a clean, empty form for the next link.
+  const [round, setRound] = useState(0);
+  return (
+    <LinkStudioForm
+      key={round}
+      acceptedCurrencies={acceptedCurrencies}
+      onStartOver={() => {
+        setRound((n) => n + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }}
+    />
+  );
+}
+
+function LinkStudioForm({ acceptedCurrencies, onStartOver }: { acceptedCurrencies: string[]; onStartOver: () => void }) {
   const [state, action, pending] = useActionState(createLink, INITIAL_LINK_STATE);
   const values: Partial<LinkFormValues> = state.status === "idle" ? {} : state.values;
   const errors: LinkFieldErrors = state.status === "error" ? state.errors : {};
@@ -187,6 +222,15 @@ export function PaymentLinkStudio({ acceptedCurrencies }: { acceptedCurrencies: 
   const [amountText, setAmountText] = useState("");
   const [currencyText, setCurrencyText] = useState<string>(values.currency ?? defaultCurrency);
   const amountInput = useRef<HTMLInputElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
+  const [emailText, setEmailText] = useState("");
+  const emailSuggestion = suggestEmail(emailText || values.clientEmail || "");
+
+  const applyEmailSuggestion = () => {
+    if (!emailSuggestion) return;
+    if (emailInput.current) emailInput.current.value = emailSuggestion;
+    setEmailText(emailSuggestion);
+  };
 
   const applyCalculatedAmount = (amount: string) => {
     if (amountInput.current) amountInput.current.value = amount;
@@ -213,8 +257,19 @@ export function PaymentLinkStudio({ acceptedCurrencies }: { acceptedCurrencies: 
           <div>
             <label className={label} htmlFor="studio-clientEmail">Client email</label>
             <input id="studio-clientEmail" name="clientEmail" type="email" required placeholder="name@example.com"
+              ref={emailInput} onChange={(e) => setEmailText(e.currentTarget.value)}
               defaultValue={values.clientEmail} className={field} {...errorProps("clientEmail", errors)} />
             <FieldError id="studio-clientEmail-error" message={errors.clientEmail} />
+            {emailSuggestion && (
+              <p aria-live="polite" className="mt-2 text-[13px] text-[#1a1a1a]/70">
+                Did you mean{" "}
+                <button type="button" onClick={applyEmailSuggestion}
+                  className="font-medium text-[#8c734b] underline underline-offset-4 [overflow-wrap:anywhere]">
+                  {emailSuggestion}
+                </button>
+                ?
+              </p>
+            )}
           </div>
           <div className="sm:col-span-2">
             <label className={label} htmlFor="studio-journey">Journey title</label>
@@ -305,7 +360,8 @@ export function PaymentLinkStudio({ acceptedCurrencies }: { acceptedCurrencies: 
       </form>
 
       {state.status === "created" ? (
-        <LinkCard key={state.token} heading="Link ready" url={state.url} token={state.token} preview={state.preview} />
+        <LinkCard key={state.token} heading="Link ready" url={state.url} token={state.token} preview={state.preview}
+          onStartOver={onStartOver} />
       ) : (
         <aside className="border border-dashed border-[#1a1a1a]/15 p-8 text-sm leading-relaxed text-[#1a1a1a]/50 lg:p-10">
           The private link appears here once it&apos;s created. Links work until 30 days after
@@ -336,6 +392,7 @@ function LinkCard({
   preview,
   reminder = false,
   status,
+  onStartOver,
 }: {
   heading: string;
   url: string;
@@ -345,6 +402,8 @@ function LinkCard({
   reminder?: boolean;
   /** Paid/expired line shown on the "Check a link" view. */
   status?: React.ReactNode;
+  /** Shows "Create another link", which clears the form. */
+  onStartOver?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   const linkInput = useRef<HTMLInputElement>(null);
@@ -428,6 +487,14 @@ function LinkCard({
           </p>
         )}
       </form>
+
+      {onStartOver && (
+        <div className="border-t border-[#1a1a1a]/8 pt-6">
+          <button type="button" onClick={onStartOver} className={secondaryButton}>
+            Create another link
+          </button>
+        </div>
+      )}
     </section>
   );
 }
