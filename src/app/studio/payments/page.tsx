@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import PaymentsView from "@/components/payments/PaymentsView";
 import { CheckLinkPanel, PasscodeForm, PaymentLinkStudio } from "@/components/payments/StudioForms";
-import { isTestMode } from "@/lib/payments/config";
+import { CURRENCIES, isTestMode } from "@/lib/payments/config";
 import { requirePaymentsEnabledAtRequest } from "@/lib/payments/guard";
+import { acceptedCurrencies } from "@/lib/payments/paystack";
 import { isStudioSignedIn } from "@/lib/payments/studio-auth";
 import { signOut } from "./actions";
 
@@ -99,7 +100,11 @@ export default async function StudioPaymentsPage({
               <h1 className="font-serif text-4xl tracking-tight text-[#1a1a1a] lg:text-5xl">{current.title}</h1>
               <p className="mt-3 text-base leading-relaxed text-[#1a1a1a]/55">{current.intro}</p>
             </div>
-            {view === "create" && <PaymentLinkStudio />}
+            {view === "create" && (
+              <PaymentLinkStudio
+                acceptedCurrencies={(await acceptedCurrencies()) ?? [...CURRENCIES]}
+              />
+            )}
             {view === "payments" && (
               <PaymentsView query={first(params.q).slice(0, 120)} includeUnfinished={first(params.all) === "1"} />
             )}

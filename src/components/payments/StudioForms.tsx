@@ -171,12 +171,21 @@ function DepositCalculator({ currency, onUse }: { currency: string; onUse: (amou
   );
 }
 
-export function PaymentLinkStudio() {
+const CURRENCY_OPTIONS: { value: Currency; label: string }[] = [
+  { value: "USD", label: "USD — US dollars" },
+  { value: "KES", label: "KES — Kenyan shillings" },
+];
+
+export function PaymentLinkStudio({ acceptedCurrencies }: { acceptedCurrencies: string[] }) {
   const [state, action, pending] = useActionState(createLink, INITIAL_LINK_STATE);
   const values: Partial<LinkFormValues> = state.status === "idle" ? {} : state.values;
   const errors: LinkFieldErrors = state.status === "error" ? state.errors : {};
+  // USD first when Paystack accepts it; otherwise the first currency it does accept.
+  const usable = CURRENCY_OPTIONS.filter((o) => acceptedCurrencies.includes(o.value));
+  const unusable = CURRENCY_OPTIONS.filter((o) => !acceptedCurrencies.includes(o.value));
+  const defaultCurrency = usable[0]?.value ?? "USD";
   const [amountText, setAmountText] = useState("");
-  const [currencyText, setCurrencyText] = useState("USD");
+  const [currencyText, setCurrencyText] = useState<string>(values.currency ?? defaultCurrency);
   const amountInput = useRef<HTMLInputElement>(null);
 
   const applyCalculatedAmount = (amount: string) => {
@@ -248,13 +257,22 @@ export function PaymentLinkStudio() {
           </div>
           <div>
             <label className={label} htmlFor="studio-currency">Currency</label>
-            <select id="studio-currency" name="currency" defaultValue={values.currency ?? "USD"}
+            <select id="studio-currency" name="currency" defaultValue={values.currency ?? defaultCurrency}
               onChange={(e) => setCurrencyText(e.currentTarget.value)}
               className={`${field} appearance-none`} {...errorProps("currency", errors)}>
-              <option value="USD">USD — US dollars</option>
-              <option value="KES">KES — Kenyan shillings</option>
+              {usable.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+              {unusable.map((o) => (
+                <option key={o.value} value={o.value} disabled>{o.value} — not switched on in Paystack yet</option>
+              ))}
             </select>
             <FieldError id="studio-currency-error" message={errors.currency} />
+            {unusable.length > 0 && !errors.currency && (
+              <p className="mt-2 text-[12px] leading-relaxed text-[#1a1a1a]/45">
+                {unusable.map((o) => o.value).join(" and ")} can be used once Paystack switches it on for your account.
+              </p>
+            )}
           </div>
           <AmountPreview amount={amountText} currency={currencyText} />
           <DepositCalculator currency={currencyText} onUse={applyCalculatedAmount} />
@@ -475,7 +493,9 @@ export function CheckLinkPanel() {
             preview={state.preview}
             reminder
             status={
-              state.paidUnknown ? (
+              state.currencyProblem ? (
+                <p className="text-[13px] text-[#9b3b2f]">{state.currencyProblem}</p>
+              ) : state.paidUnknown ? (
                 <p className="text-[13px] text-[#9b3b2f]">Paystack couldn&apos;t be reached to confirm, so check again before chasing.</p>
               ) : (
                 <p className="text-[13px] text-[#1a1a1a]/55">Due by {state.preview.dueDate}.</p>

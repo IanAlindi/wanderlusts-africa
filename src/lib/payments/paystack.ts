@@ -161,6 +161,30 @@ export async function listTransactions(params: {
   return { transactions: res.data ?? [], pageCount: res.meta?.pageCount ?? 1 };
 }
 
+const CURRENCY_CACHE_MS = 10 * 60 * 1000;
+let currencyCache: { at: number; currencies: string[] } | null = null;
+
+/**
+ * Currencies this Paystack account can charge. Paystack keeps one balance per
+ * enabled currency, so /balance lists them (e.g. ["KES"] until USD is switched
+ * on). Cached for 10 minutes. Returns null if Paystack can't be reached, and
+ * callers then allow every currency rather than block the team on a hiccup.
+ */
+export async function acceptedCurrencies(): Promise<string[] | null> {
+  if (currencyCache && Date.now() - currencyCache.at < CURRENCY_CACHE_MS) return currencyCache.currencies;
+  try {
+    const res = await paystack<{ currency?: string }[]>("/balance");
+    const currencies = (res.data ?? []).map((b) => b.currency).filter((c): c is string => typeof c === "string");
+    if (currencies.length === 0) return null;
+    currencyCache = { at: Date.now(), currencies };
+    return currencies;
+  } catch (err) {
+    const detail = err instanceof PaystackApiError ? `Paystack ${err.httpStatus}` : err instanceof Error ? err.name : "unknown";
+    console.warn(`[payments] could not read accepted currencies (${detail})`);
+    return null;
+  }
+}
+
 /** x-paystack-signature is an HMAC-SHA512 (hex) of the raw body, keyed with the secret key. */
 export function isValidWebhookSignature(rawBody: string, signature: string | null): boolean {
   if (!signature || !/^[a-f0-9]{128}$/i.test(signature)) return false;

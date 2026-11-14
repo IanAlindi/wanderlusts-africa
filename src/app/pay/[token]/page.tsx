@@ -8,7 +8,7 @@ import {
   StatusPanel,
 } from "@/components/payments/PaymentPage";
 import { card } from "@/components/payments/styles";
-import { findPaidPayment } from "@/lib/payments/checkout";
+import { findPaidPayment, isCurrencyAccepted } from "@/lib/payments/checkout";
 import { isTestMode, PAYMENT_TYPES } from "@/lib/payments/config";
 import type { ConfirmedPayment } from "@/lib/payments/emails";
 import { requirePaymentsEnabledAtRequest } from "@/lib/payments/guard";
@@ -25,21 +25,22 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
   if (!decoded.ok) return <LinkUnavailable reason="invalid" />;
   const link = decoded.link;
 
-  let paid: ConfirmedPayment | null = null;
-  try {
-    paid = await findPaidPayment(link);
-  } catch (err) {
-    // Not fatal: "Pay securely" checks again before opening the checkout.
-    const detail = err instanceof PaystackApiError ? `Paystack ${err.httpStatus}` : err instanceof Error ? err.name : "unknown";
-    console.error(`[payments] paid-status check failed for booking ${link.bookingRef} (${detail})`);
-  }
+  const [paid, payable] = await Promise.all([
+    findPaidPayment(link).catch((err: unknown) => {
+      // Not fatal: "Pay securely" checks again before opening the checkout.
+      const detail = err instanceof PaystackApiError ? `Paystack ${err.httpStatus}` : err instanceof Error ? err.name : "unknown";
+      console.error(`[payments] paid-status check failed for booking ${link.bookingRef} (${detail})`);
+      return null as ConfirmedPayment | null;
+    }),
+    isCurrencyAccepted(link.currency),
+  ]);
 
   if (paid) return <PaymentReceived link={link} payment={paid} />;
   if (isLinkExpired(link)) return <LinkUnavailable reason="expired" />;
-  return <PaymentDue link={link} token={token} />;
+  return <PaymentDue link={link} token={token} payable={payable} />;
 }
 
-function PaymentDue({ link, token }: { link: PaymentLink; token: string }) {
+function PaymentDue({ link, token, payable }: { link: PaymentLink; token: string; payable: boolean }) {
   const type = PAYMENT_TYPES[link.type].label;
   const amount = formatMoney(link.amount, link.currency);
   const due = formatDate(link.dueDate);
@@ -83,7 +84,14 @@ function PaymentDue({ link, token }: { link: PaymentLink; token: string }) {
               {type} · due by {due}
             </p>
           </div>
-          <PayButton token={token} />
+          {payable ? (
+            <PayButton token={token} />
+          ) : (
+            <p role="status" className="border-l-2 border-[#8c734b] bg-[#f2ece1] px-5 py-4 text-[14px] leading-relaxed text-[#1a1a1a]/75">
+              Online payment in {link.currency} isn&apos;t available just yet. Please write to us at <ContactLine /> and
+              your planner will arrange this payment with you.
+            </p>
+          )}
           <p className="flex items-start gap-3 text-[13px] leading-relaxed text-[#1a1a1a]/55">
             <svg viewBox="0 0 24 24" fill="none" stroke="#8c734b" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-4 shrink-0" aria-hidden="true">
               <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />

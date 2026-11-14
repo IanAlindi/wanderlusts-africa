@@ -11,12 +11,27 @@ import {
 import type { ConfirmedPayment } from "./emails";
 import type { PaymentLink } from "./link-token";
 import {
+  acceptedCurrencies,
   findCustomerId,
   findPaidTransaction,
   listTransactions,
   readMetadata,
   type PaystackTransaction,
 } from "./paystack";
+
+/**
+ * Whether Paystack will take payments in this currency for our account.
+ * Unknown (Paystack unreachable) counts as yes, so a hiccup never blocks anyone.
+ */
+export async function isCurrencyAccepted(currency: Currency): Promise<boolean> {
+  const accepted = await acceptedCurrencies();
+  return accepted === null || accepted.includes(currency);
+}
+
+/** Message for the team when a currency isn't switched on in Paystack yet. */
+export function currencyNotEnabledMessage(currency: Currency): string {
+  return `${currency} payments aren't switched on for your Paystack account yet, so the client couldn't pay this link. Choose another currency, or ask Paystack support to enable ${currency}.`;
+}
 
 /**
  * Turning a payment link into a Paystack transaction, and deciding whether a

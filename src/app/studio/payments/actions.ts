@@ -2,7 +2,13 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { assessTransaction, findPaidPayment, REFERENCE_PATTERN } from "@/lib/payments/checkout";
+import {
+  assessTransaction,
+  currencyNotEnabledMessage,
+  findPaidPayment,
+  isCurrencyAccepted,
+  REFERENCE_PATTERN,
+} from "@/lib/payments/checkout";
 import { PAYMENT_TYPES, PaymentsConfigError, resolveBaseUrl } from "@/lib/payments/config";
 import { sendPaymentLinkEmail, sendPaymentReceipt, type ConfirmedPayment } from "@/lib/payments/emails";
 import { requirePaymentsEnabled } from "@/lib/payments/guard";
@@ -94,6 +100,16 @@ export async function createLink(_prev: CreateLinkState, formData: FormData): Pr
   }
 
   const link = result.link;
+  // Never hand the team a link the client couldn't pay.
+  if (!(await isCurrencyAccepted(link.currency))) {
+    return {
+      status: "error",
+      message: "Please check the highlighted fields.",
+      errors: { currency: currencyNotEnabledMessage(link.currency) },
+      values,
+    };
+  }
+
   const token = encodePaymentLink(link);
   const url = `${resolveBaseUrl(await headers())}/pay/${token}`;
   console.info(`[payments] link created for booking ${link.bookingRef}`);
@@ -163,6 +179,10 @@ export async function emailLink(_prev: EmailLinkState, formData: FormData): Prom
   }
   const link = decoded.link;
 
+  if (!(await isCurrencyAccepted(link.currency))) {
+    return { status: "error", message: `Not sent. ${currencyNotEnabledMessage(link.currency)}` };
+  }
+
   try {
     const paid = await findPaidPayment(link);
     if (paid) {
@@ -198,6 +218,8 @@ export type CheckLinkState =
       paid: { amount: string; reference: string; paidOn: string } | null;
       /** Paystack couldn't be reached, so the paid status is unknown. */
       paidUnknown: boolean;
+      /** Set when the link's currency isn't switched on in Paystack, so it can't be paid yet. */
+      currencyProblem: string | null;
     }
   | { status: "error"; message: string };
 
@@ -222,8 +244,10 @@ export async function checkLink(_prev: CheckLinkState, formData: FormData): Prom
     paidUnknown = true;
     console.error(`[payments] paid-status check failed for booking ${link.bookingRef} (${errorCode(err)})`);
   }
+  const currencyProblem = (await isCurrencyAccepted(link.currency)) ? null : currencyNotEnabledMessage(link.currency);
 
   return {
+    currencyProblem,
     status: "found",
     token,
     url: `${resolveBaseUrl(await headers())}/pay/${token}`,
