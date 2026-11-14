@@ -12,7 +12,11 @@ Paystack public key, database or SDK: just `fetch` against `https://api.paystack
 
 1. **Studio** (`/studio/payments`, behind `STUDIO_PASSCODE`). Fill in the client, journey,
    payment type (Deposit, Balance, Full payment, Instalment or Additional payment), amount,
-   currency, due date, booking reference and an optional note. The server seals all of it into
+   currency, due date, booking reference and an optional note. The booking reference is filled in
+   for a new booking (`WA-YYMMDD-XXXX`, Nairobi date plus four characters without look-alikes;
+   staff can type their own). After a link is made, **Next payment for this booking** (also in
+   Check a link) refills the client, journey, currency and the same reference, and moves a Deposit
+   on to Balance, so a booking's payments always share one reference. The server seals all of it into
    an AES-256-GCM token (key derived from `PAYMENT_LINK_SECRET`) and returns `/pay/<token>`.
    Copy the link, share it on WhatsApp, or email it to the client from the Studio.
    The Studio only offers currencies Paystack will charge for the account (read from Paystack's

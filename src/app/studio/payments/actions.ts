@@ -226,6 +226,8 @@ export type CheckLinkState =
       paidUnknown: boolean;
       /** Set when the link's currency isn't switched on in Paystack, so it can't be paid yet. */
       currencyProblem: string | null;
+      /** The booking's details, to start its next payment without retyping them. */
+      prefill: Partial<LinkFormValues>;
     }
   | { status: "error"; message: string };
 
@@ -254,6 +256,15 @@ export async function checkLink(_prev: CheckLinkState, formData: FormData): Prom
 
   return {
     currencyProblem,
+    prefill: {
+      clientName: link.clientName,
+      clientEmail: link.clientEmail,
+      journey: link.journey,
+      summary: link.summary,
+      currency: link.currency,
+      bookingRef: link.bookingRef,
+      type: link.type,
+    },
     status: "found",
     token,
     url: `${resolveBaseUrl(await headers())}/pay/${token}`,

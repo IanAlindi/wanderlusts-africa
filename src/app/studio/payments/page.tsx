@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import PaymentsView from "@/components/payments/PaymentsView";
 import { CheckLinkPanel, PasscodeForm, PaymentLinkStudio } from "@/components/payments/StudioForms";
+import { newBookingRef } from "@/lib/payments/booking-ref";
 import { CURRENCIES, isTestMode } from "@/lib/payments/config";
 import { requirePaymentsEnabledAtRequest } from "@/lib/payments/guard";
 import { acceptedCurrencies } from "@/lib/payments/paystack";
@@ -103,12 +104,13 @@ export default async function StudioPaymentsPage({
             {view === "create" && (
               <PaymentLinkStudio
                 acceptedCurrencies={(await acceptedCurrencies()) ?? [...CURRENCIES]}
+                suggestedRef={newBookingRef()}
               />
             )}
             {view === "payments" && (
               <PaymentsView query={first(params.q).slice(0, 120)} includeUnfinished={first(params.all) === "1"} />
             )}
-            {view === "check" && <CheckLinkPanel />}
+            {view === "check" && <CheckLinkPanel acceptedCurrencies={(await acceptedCurrencies()) ?? [...CURRENCIES]} />}
           </>
         ) : (
           <PasscodeForm />

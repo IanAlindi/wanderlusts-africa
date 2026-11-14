@@ -14,6 +14,7 @@ import {
   type ResendReceiptState,
   type SignInState,
 } from "@/app/studio/payments/actions";
+import { newBookingRef } from "@/lib/payments/booking-ref";
 import type { Currency } from "@/lib/payments/config";
 import type { LinkFieldErrors, LinkFormValues } from "@/lib/payments/link-form";
 import { formatMoney, toSubunits } from "@/lib/payments/money";
@@ -196,24 +197,62 @@ function suggestEmail(value: string): string | null {
   return fix ? `${email.slice(0, at)}@${fix}` : null;
 }
 
-export function PaymentLinkStudio({ acceptedCurrencies }: { acceptedCurrencies: string[] }) {
-  // Bumping the key gives a clean, empty form for the next link.
-  const [round, setRound] = useState(0);
+/** What the next payment on a booking usually is: a deposit is followed by the balance. */
+const NEXT_TYPE: Record<string, string> = { deposit: "balance", instalment: "instalment" };
+
+/** Same client, journey, currency and booking reference; amount, due date and note left for the team. */
+function nextPaymentPrefill(v: Partial<LinkFormValues>): Partial<LinkFormValues> {
+  return {
+    clientName: v.clientName,
+    clientEmail: v.clientEmail,
+    journey: v.journey,
+    summary: v.summary,
+    currency: v.currency,
+    bookingRef: v.bookingRef,
+    type: NEXT_TYPE[v.type ?? ""] ?? "additional",
+  };
+}
+
+/**
+ * The create form plus what comes after it: "New booking" starts afresh with a
+ * new reference; "Next payment for this booking" refills the form for the same
+ * booking. Bumping the key remounts the form cleanly.
+ */
+function LinkComposer({ acceptedCurrencies, initial }: { acceptedCurrencies: string[]; initial: Partial<LinkFormValues> }) {
+  const [form, setForm] = useState({ round: 0, prefill: initial });
+  const restart = (prefill: Partial<LinkFormValues>) => {
+    setForm((current) => ({ round: current.round + 1, prefill }));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   return (
     <LinkStudioForm
-      key={round}
+      key={form.round}
       acceptedCurrencies={acceptedCurrencies}
-      onStartOver={() => {
-        setRound((n) => n + 1);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }}
+      prefill={form.prefill}
+      onStartOver={() => restart({ bookingRef: newBookingRef() })}
+      onNextPayment={(values) => restart(nextPaymentPrefill(values))}
     />
   );
 }
 
-function LinkStudioForm({ acceptedCurrencies, onStartOver }: { acceptedCurrencies: string[]; onStartOver: () => void }) {
+export function PaymentLinkStudio({ acceptedCurrencies, suggestedRef }: { acceptedCurrencies: string[]; suggestedRef: string }) {
+  return <LinkComposer acceptedCurrencies={acceptedCurrencies} initial={{ bookingRef: suggestedRef }} />;
+}
+
+function LinkStudioForm({
+  acceptedCurrencies,
+  prefill,
+  onStartOver,
+  onNextPayment,
+}: {
+  acceptedCurrencies: string[];
+  prefill: Partial<LinkFormValues>;
+  onStartOver: () => void;
+  onNextPayment: (values: Partial<LinkFormValues>) => void;
+}) {
   const [state, action, pending] = useActionState(createLink, INITIAL_LINK_STATE);
-  const values: Partial<LinkFormValues> = state.status === "idle" ? {} : state.values;
+  const values: Partial<LinkFormValues> = state.status === "idle" ? prefill : state.values;
+  const followUp = Boolean(prefill.clientName);
   const errors: LinkFieldErrors = state.status === "error" ? state.errors : {};
   // USD first when Paystack accepts it; otherwise the first currency it does accept.
   const usable = CURRENCY_OPTIONS.filter((o) => acceptedCurrencies.includes(o.value));
@@ -242,8 +281,8 @@ function LinkStudioForm({ acceptedCurrencies, onStartOver }: { acceptedCurrencie
       <form action={action} noValidate className={`${card} flex flex-col gap-8`}>
         <div className="flex items-center gap-5 border-b border-[#1a1a1a]/8 pb-6">
           <span className="font-serif text-4xl leading-none text-[#8c734b]/35">01</span>
-          <span className="text-[12px] font-semibold uppercase tracking-[0.28em] text-[#1a1a1a]">
-            New payment link
+          <span className="text-[12px] font-semibold uppercase tracking-[0.28em] text-[#1a1a1a] [overflow-wrap:anywhere]">
+            {followUp ? `Next payment · ${prefill.bookingRef}` : "New payment link"}
           </span>
         </div>
 
@@ -298,10 +337,17 @@ function LinkStudioForm({ acceptedCurrencies, onStartOver }: { acceptedCurrencie
           </div>
           <div>
             <label className={label} htmlFor="studio-bookingRef">Booking reference</label>
-            <input id="studio-bookingRef" name="bookingRef" type="text" required placeholder="WA-2027-014"
+            <input id="studio-bookingRef" name="bookingRef" type="text" required placeholder="WA-261115-K7QD"
               autoCapitalize="characters" spellCheck={false}
               defaultValue={values.bookingRef} className={`${field} uppercase`} {...errorProps("bookingRef", errors)} />
             <FieldError id="studio-bookingRef-error" message={errors.bookingRef} />
+            {!errors.bookingRef && (
+              <p className="mt-2 text-[12px] leading-relaxed text-[#1a1a1a]/45">
+                {followUp
+                  ? "Same reference as this booking's earlier payments, so they show together."
+                  : "Filled in for you. You can type your own instead."}
+              </p>
+            )}
           </div>
           <div>
             <label className={label} htmlFor="studio-amount">Amount</label>
@@ -361,7 +407,7 @@ function LinkStudioForm({ acceptedCurrencies, onStartOver }: { acceptedCurrencie
 
       {state.status === "created" ? (
         <LinkCard key={state.token} heading="Link ready" url={state.url} token={state.token} preview={state.preview}
-          onStartOver={onStartOver} />
+          onStartOver={onStartOver} onNextPayment={() => onNextPayment(state.values)} />
       ) : (
         <aside className="border border-dashed border-[#1a1a1a]/15 p-8 text-sm leading-relaxed text-[#1a1a1a]/50 lg:p-10">
           The private link appears here once it&apos;s created. Links work until 30 days after
@@ -393,6 +439,7 @@ function LinkCard({
   reminder = false,
   status,
   onStartOver,
+  onNextPayment,
 }: {
   heading: string;
   url: string;
@@ -402,8 +449,10 @@ function LinkCard({
   reminder?: boolean;
   /** Paid/expired line shown on the "Check a link" view. */
   status?: React.ReactNode;
-  /** Shows "Create another link", which clears the form. */
+  /** Shows "New booking", which clears the form and picks a new reference. */
   onStartOver?: () => void;
+  /** Shows "Next payment for this booking", which refills the form for the same booking. */
+  onNextPayment?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   const linkInput = useRef<HTMLInputElement>(null);
@@ -488,11 +537,18 @@ function LinkCard({
         )}
       </form>
 
-      {onStartOver && (
-        <div className="border-t border-[#1a1a1a]/8 pt-6">
-          <button type="button" onClick={onStartOver} className={secondaryButton}>
-            Create another link
-          </button>
+      {(onStartOver || onNextPayment) && (
+        <div className="flex flex-wrap gap-3 border-t border-[#1a1a1a]/8 pt-6">
+          {onNextPayment && (
+            <button type="button" onClick={onNextPayment} className={secondaryButton}>
+              Next payment for this booking
+            </button>
+          )}
+          {onStartOver && (
+            <button type="button" onClick={onStartOver} className={secondaryButton}>
+              New booking
+            </button>
+          )}
         </div>
       )}
     </section>
@@ -503,8 +559,22 @@ function LinkCard({
 
 const INITIAL_CHECK_STATE: CheckLinkState = { status: "idle" };
 
-export function CheckLinkPanel() {
+export function CheckLinkPanel({ acceptedCurrencies }: { acceptedCurrencies: string[] }) {
   const [state, action, pending] = useActionState(checkLink, INITIAL_CHECK_STATE);
+  const [next, setNext] = useState<Partial<LinkFormValues> | null>(null);
+
+  if (next) {
+    return (
+      <div className="flex flex-col gap-6">
+        <button type="button" onClick={() => setNext(null)}
+          className="self-start text-[12px] font-semibold uppercase tracking-[0.2em] text-[#8c734b] underline-offset-4 hover:underline">
+          ← Back to Check a link
+        </button>
+        <LinkComposer acceptedCurrencies={acceptedCurrencies} initial={next} />
+      </div>
+    );
+  }
+  const startNext = state.status === "found" ? () => setNext(nextPaymentPrefill(state.prefill)) : undefined;
 
   return (
     <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1fr)_460px]">
@@ -550,6 +620,11 @@ export function CheckLinkPanel() {
             <p className="text-[13px] text-[#1a1a1a]/50">
               {state.preview.journey} · {state.preview.bookingRef} · {state.preview.clientEmail}
             </p>
+            <div className="border-t border-[#1a1a1a]/8 pt-5">
+              <button type="button" onClick={startNext} className={secondaryButton}>
+                Next payment for this booking
+              </button>
+            </div>
           </section>
         ) : (
           <LinkCard
@@ -559,6 +634,7 @@ export function CheckLinkPanel() {
             token={state.token}
             preview={state.preview}
             reminder
+            onNextPayment={startNext}
             status={
               state.currencyProblem ? (
                 <p className="text-[13px] text-[#9b3b2f]">{state.currencyProblem}</p>
