@@ -1,3 +1,4 @@
+import AutoRecheck from "@/components/payments/AutoRecheck";
 import {
   ActionRow,
   ContactLine,
@@ -105,13 +106,14 @@ export default async function CompletePage({
             {outcome.state === "pending"
               ? "Your bank is still processing this payment. It usually takes a moment; some methods take a few minutes."
               : "We couldn't reach our payment provider to confirm this payment just now."}{" "}
-            Please check again shortly rather than paying a second time.
+            Please don&apos;t pay a second time: this page updates as soon as the payment is confirmed.
           </p>
           <ActionRow>
             <a href={thisPage} className={primaryButton}>
               Check again
             </a>
           </ActionRow>
+          <AutoRecheck />
           <p className="text-[13px] text-[#1a1a1a]/50">
             Questions? <ContactLine />
           </p>

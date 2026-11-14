@@ -57,7 +57,7 @@ export async function startPayment(_prev: StartPaymentState, formData: FormData)
       currency: link.currency,
       reference,
       callback_url: `${base}/pay/${token}/complete`,
-      metadata: buildMetadata(link, reference),
+      metadata: buildMetadata(link, reference, { cancelUrl: `${base}/pay/${token}` }),
     });
     if (!isPaystackCheckout(result.authorization_url)) throw new Error("UnexpectedCheckoutUrl");
     checkoutUrl = result.authorization_url;

@@ -107,6 +107,17 @@ export function StatusPanel({
   );
 }
 
+/** Shown while a payment page loads (it checks with Paystack first). */
+export function LoadingPanel({ title, text }: { title: string; text: string }) {
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col items-center gap-6 border border-[#1a1a1a]/10 bg-white px-8 py-16 text-center sm:px-12 lg:py-20">
+      <span className="size-10 animate-spin rounded-full border-2 border-[#8c734b] border-r-transparent" aria-hidden="true" />
+      <h2 className="font-serif text-3xl tracking-tight text-[#1a1a1a] sm:text-4xl">{title}</h2>
+      <p className="max-w-md text-base leading-relaxed text-[#1a1a1a]/60">{text}</p>
+    </div>
+  );
+}
+
 export function ContactLine() {
   return (
     <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-[#8c734b] transition-opacity hover:opacity-75">

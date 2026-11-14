@@ -104,9 +104,18 @@ function sameString(a: string, b: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-/** Metadata for /transaction/initialize. custom_fields show in the Paystack dashboard. */
-export function buildMetadata(link: PaymentLink, reference: string): Record<string, unknown> {
+/**
+ * Metadata for /transaction/initialize. custom_fields show in the Paystack
+ * dashboard; cancel_action is where Paystack's "Cancel payment" sends the
+ * client (back to their payment page rather than a dead end).
+ */
+export function buildMetadata(
+  link: PaymentLink,
+  reference: string,
+  { cancelUrl }: { cancelUrl?: string } = {}
+): Record<string, unknown> {
   return {
+    ...(cancelUrl ? { cancel_action: cancelUrl } : {}),
     source: PAYMENT_LINK_SOURCE,
     link_id: link.id,
     booking_ref: link.bookingRef,

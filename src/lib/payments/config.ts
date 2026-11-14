@@ -5,8 +5,7 @@
  * variables and are never sent to the browser or logged.
  */
 
-/** Where clients are told to write if a link has a problem. */
-export const CONTACT_EMAIL = "info@theafricanwanderlusts.com";
+export { CONTACT_EMAIL } from "./contact";
 
 export const PAYMENTS_FROM_NAME = "The African Wanderlusts";
 
